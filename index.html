@@ -11,9 +11,9 @@
 <link id="manifestLink" rel="manifest" href="">
 <link id="appleIconLink" rel="apple-touch-icon" href="">
 <link id="favIconLink" rel="icon" type="image/png" href="">
-<title>Fitness & Nutrition App (Installable PWA)</title>
+<title>Fitness & Nutrition App (Multi-User + PWA + IF)</title>
 <style>
-:root{--bg:#f3f6f5;--card:#fff;--ink:#182b30;--muted:#687b7e;--brand:#176b55;--brand2:#dff3e9;--line:#e2eae7;--warn:#fff3dc;--red:#a33b32;--blue:#1d5c7a;--blue2:#e3f1f8}
+:root{--bg:#f3f6f5;--card:#fff;--ink:#182b30;--muted:#687b7e;--brand:#176b55;--brand2:#dff3e9;--line:#e2eae7;--warn:#fff3dc;--red:#a33b32;--blue:#1d5c7a;--blue2:#e3f1f8;--purple:#5b3b8c;--purple2:#f1ecfa}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
 header{background:#142b32;color:white;padding:20px 16px 26px} .wrap{max-width:920px;margin:auto}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.tag{font-size:12px;letter-spacing:1px;color:#a9d8c5;font-weight:700}
@@ -35,16 +35,33 @@ button.icon-btn:hover{background:#e4efe9}
 .row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
 .progress{height:9px;background:#e7eeeb;border-radius:20px;overflow:hidden}.progress span{display:block;height:100%;background:#27966b;width:0;transition:width .2s}
 .progress.blue span{background:#2481ab}
+.progress.purple span{background:#764ba2}
 .exercise{border:1px solid var(--line);border-radius:13px;padding:13px;margin:9px 0;display:flex;gap:12px;align-items:flex-start;background:#fff}
 .exercise input[type="checkbox"]{width:21px;height:21px;accent-color:var(--brand);margin-top:2px;flex:0 0 auto;cursor:pointer}
 .exercise .details{flex:1;min-width:0}
 .exercise .sets{color:var(--brand);font-weight:750;font-size:13px;margin:4px 0}
 .exercise.done{background:#f0f8f3;border-color:#b9ddc9}.exercise.done h3{text-decoration:line-through;color:#58736a}
 .badge{display:inline-block;background:var(--brand2);color:#176044;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.badge.purple{background:var(--purple2);color:var(--purple)}
 .notice{background:var(--warn);border:1px solid #f1dfb9;padding:13px;border-radius:12px;font-size:13px;line-height:1.55}
 .hidden{display:none!important}.barlabel{display:flex;justify-content:space-between;font-size:13px;margin:10px 0 6px}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:9px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px}
 footer{text-align:center;color:var(--muted);font-size:12px;padding:8px}
+
+/* IF Timer Styles */
+.if-modes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.if-modes button{flex:1;min-width:90px;border:1px solid var(--line);background:#f7faf9;color:var(--ink);border-radius:11px;padding:9px 8px;font-weight:700;cursor:pointer;font-size:13px}
+.if-modes button.active{background:var(--purple);border-color:var(--purple);color:#fff}
+.if-timer-box{background:linear-gradient(145deg,#182f36 0%,#23444e 100%);color:#fff;border-radius:18px;padding:20px;text-align:center;margin:10px 0 14px}
+.if-phase-tag{display:inline-block;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:800;letter-spacing:.4px;background:rgba(255,255,255,0.14);color:#d8f3ea}
+.if-phase-tag.eating{background:rgba(245,176,65,0.22);color:#ffd580}
+.if-countdown{font-size:clamp(34px,9vw,52px);font-weight:850;letter-spacing:2px;margin:10px 0 6px;font-variant-numeric:tabular-nums}
+.if-sub{color:#c5d8d7;font-size:13px;margin:0}
+.if-times-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.if-time-card{background:#f5f9f7;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.if-time-card small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.if-time-card strong{display:block;font-size:14px;margin-top:2px;color:var(--ink)}
+.if-log-item{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 0;background:#fff}
 
 /* Install Banner & Modal */
 .install-btn{background:#f5b041;border:0;color:#142b32;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
@@ -131,14 +148,12 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
   </div>
   <p class="muted" style="margin-top:0">ติดตั้งเป็นแอปพลิเคชันเต็มหน้าจอ ใช้งานสะดวกเหมือนแอปทั่วไปและทำงานแบบออฟไลน์ได้</p>
 
-  <!-- ปุ่มติดตั้งอัตโนมัติ (แสดงเมื่อเบราว์เซอร์รองรับ) -->
   <div id="nativeInstallBox" class="hidden" style="margin:14px 0">
    <button type="button" class="primary" id="btnTriggerNativeInstall" style="width:100%;font-size:15px;padding:13px">⬇️ กดติดตั้งแอปลงเครื่องทันที</button>
   </div>
 
-  <!-- คำแนะนำกรณีเปิดจากไฟล์ในเครื่อง (file://) หรือ iOS Safari -->
   <div id="localFileNotice" class="notice hidden" style="margin-bottom:12px">
-   <strong>💡 หมายเหตุสำคัญ:</strong> หากคุณเปิดไฟล์นี้จากโฟลเดอร์ในเครื่องโดยตรง (<code>file://</code>) เบราว์เซอร์จะยังไม่แสดงปุ่มติดตั้งอัตโนมัติ คุณสามารถกด <strong>"เพิ่มลงในหน้าจอหลัก (Add to Home Screen)"</strong> ในเมนูเบราว์เซอร์ หรืออัปโหลดไฟล์นี้ขึ้นเว็บโฮสติ้งฟรี (เช่น GitHub Pages, Netlify Drop, Vercel) เพื่อกดติดตั้งเป็นแอปเต็มรูปแบบได้ทันที
+   <strong>💡 หมายเหตุสำคัญ:</strong> หากเปิดจากไฟล์ในเครื่องโดยตรง (<code>file://</code>) เบราว์เซอร์จะยังไม่แสดงปุ่มติดตั้งอัตโนมัติ แนะนำให้เปิดผ่านลิงก์ <code>https://</code> (เช่น GitHub Pages หรือ Netlify) แล้วกดติดตั้งครับ
   </div>
 
   <div class="step-box">
@@ -158,7 +173,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
 
   <div class="step-box">
    <strong>💻 Windows / Mac (Chrome / Edge)</strong>
-   คลิกไอคอน <strong>ติดตั้งแอป (รูปหน้าจอมีลูกศรลง)</strong> ที่แถบช่องใส่ URL ด้านขวาบน หรือเข้าเมนู <strong>⋮ → บันทึกและแชร์ → ติดตั้งหน้านี้เป็นแอป</strong>
+   คลิกไอคอน <strong>ติดตั้งแอป</strong> ที่แถบช่องใส่ URL ด้านขวาบน หรือเข้าเมนู <strong>⋮ → บันทึกและแชร์ → ติดตั้งหน้านี้เป็นแอป</strong>
   </div>
  </div>
 </div>
@@ -170,9 +185,9 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
    <button type="button" class="install-btn" id="btnInstallAuth">📲 ติดตั้งแอปลงเครื่อง</button>
   </div>
   <div class="auth-header">
-   <div class="logo">💪🥗</div>
-   <h1>Personal Fitness & Diet</h1>
-   <p>แยกข้อมูลตารางฝึก โภชนาการ และน้ำหนัก </p>
+   <div class="logo">💪🥗⏱️</div>
+   <h1>Personal Fitness & IF</h1>
+   <p>แยกข้อมูลตารางฝึก IF โภชนาการ และน้ำหนัก ใคร User มัน</p>
   </div>
 
   <div id="existingUsersBox" class="hidden">
@@ -233,7 +248,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
 <div id="appScreen" class="hidden">
 <header><div class="wrap">
  <div class="top">
-  <span class="tag">PERSONAL HOME FITNESS</span>
+  <span class="tag">PERSONAL HOME FITNESS · IF · NUTRITION</span>
   <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
    <button type="button" class="install-btn" id="btnInstallHeader">📲 ติดตั้งแอป</button>
    <div class="user-pill">
@@ -243,7 +258,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
   </div>
  </div>
  <h1 id="headerTitle">Fitness 100 → 75 KG</h1>
- <p>ลดไขมัน · สร้างกล้ามเนื้อ · คุมโภชนาการและตารางฝึก 7 วัน</p>
+ <p>ลดไขมัน · สร้างกล้ามเนื้อ · จับเวลา IF · คุมโภชนาการและตารางฝึก 7 วัน</p>
  <div class="stats">
   <div class="stat"><small>น้ำหนักล่าสุด</small><strong id="headerWeight">100.0</strong><small>กิโลกรัม</small></div>
   <div class="stat"><small>เป้าหมาย</small><strong id="headerGoal">75</strong><small>กิโลกรัม</small></div>
@@ -254,6 +269,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
 <main>
  <nav class="tabs card" aria-label="เมนูหลัก">
   <button class="active" data-tab="workout">ตารางฝึก (7 วัน)</button>
+  <button data-tab="if_timer">จับเวลา IF</button>
   <button data-tab="nutrition">โภชนาการ</button>
   <button data-tab="calendar">ปฏิทิน</button>
   <button data-tab="dashboard">สรุปเดือน/ปี</button>
@@ -312,7 +328,80 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
   </div>
  </section>
 
- <!-- ==================== 2. โภชนาการ ==================== -->
+ <!-- ==================== 2. จับเวลาและบันทึกการทำ IF ==================== -->
+ <section id="if_timer" class="page hidden">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+    <div>
+     <h2 style="margin:0">⏱️ ตัวจับเวลา Intermittent Fasting (IF)</h2>
+     <p class="muted" style="margin:4px 0 0">เลือกสูตรอด-กิน และกดเริ่มจับเวลาได้ทันที</p>
+    </div>
+    <span class="badge purple" id="ifPlanBadge">สูตร 16/8</span>
+   </div>
+
+   <div class="if-modes" id="ifModeButtons">
+    <button type="button" class="active" data-if-mode="16/8">16/8 (ยอดนิยม)</button>
+    <button type="button" data-if-mode="18/6">18/6 (เข้มข้น)</button>
+    <button type="button" data-if-mode="20/4">20/4 (Warrior)</button>
+    <button type="button" data-if-mode="14/10">14/10 (เริ่มต้น)</button>
+   </div>
+
+   <div class="if-timer-box">
+    <span class="if-phase-tag" id="ifPhaseTag">พร้อมเริ่มอดอาหาร (Fasting)</span>
+    <div class="if-countdown" id="ifCountdownText">16:00:00</div>
+    <p class="if-sub" id="ifStatusSub">กดปุ่ม "เริ่มอดอาหาร" เพื่อเริ่มนับเวลาตามสูตรที่เลือก</p>
+    <div style="margin-top:14px">
+     <div class="barlabel" style="color:#d6e7e5;margin:0 0 5px">
+      <span id="ifProgressLabel">ความคืบหน้าช่วงอด</span>
+      <strong id="ifProgressPct">0%</strong>
+     </div>
+     <div class="progress purple" style="background:rgba(255,255,255,0.16)"><span id="ifProgressBar"></span></div>
+    </div>
+   </div>
+
+   <div class="row stack" style="margin-top:10px">
+    <button type="button" class="primary" id="btnStartFast">▶️ เริ่มอดอาหารทันที</button>
+    <button type="button" class="secondary" id="btnEndFast">⏹️ จบช่วงอด & บันทึกผล</button>
+    <button type="button" class="secondary" id="btnCancelFast" style="color:var(--red)">ยกเลิก</button>
+   </div>
+
+   <div class="if-times-grid">
+    <div class="if-time-card">
+     <small>เวลาเริ่มอดล่าสุด</small>
+     <strong id="ifStartDisp">—</strong>
+    </div>
+    <div class="if-time-card">
+     <small>ครบกำหนดช่วงกิน (Feeding Window)</small>
+     <strong id="ifTargetEndDisp">—</strong>
+    </div>
+   </div>
+
+   <div class="notice" style="margin-top:12px">
+    <strong>💧 ระหว่างช่วงอดอาหาร (Fasting):</strong> ดื่มน้ำเปล่า กาแฟดำไม่หวาน หรือชาไม่ใส่น้ำตาลได้ตามปกติ เพื่อช่วยลดความหิวและรักษาความชุ่มชื้นของร่างกาย
+   </div>
+  </div>
+
+  <div class="card">
+   <h2>บันทึกประวัติการทำ IF</h2>
+   <form id="ifManualForm" style="margin-bottom:12px">
+    <div class="muted" style="margin-bottom:6px;font-weight:650">หรือบันทึกย้อนหลัง / บันทึกด้วยตนเอง:</div>
+    <div class="row stack">
+     <input type="date" id="ifLogDate" required>
+     <select id="ifLogFormula">
+      <option value="16/8">สูตร 16/8</option>
+      <option value="18/6">สูตร 18/6</option>
+      <option value="20/4">สูตร 20/4</option>
+      <option value="14/10">สูตร 14/10</option>
+     </select>
+     <input type="number" id="ifLogHours" min="0.5" max="48" step="0.5" placeholder="ชั่วโมงที่อดได้ (เช่น 16)" required>
+     <button type="submit" class="primary">+ บันทึก</button>
+    </div>
+   </form>
+   <div id="ifHistoryList"></div>
+  </div>
+ </section>
+
+ <!-- ==================== 3. โภชนาการ ==================== -->
  <section id="nutrition" class="page hidden">
   <div class="card">
    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -407,7 +496,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
   </div>
  </section>
 
- <!-- ==================== 3. ปฏิทิน ==================== -->
+ <!-- ==================== 4. ปฏิทิน ==================== -->
  <section id="calendar" class="page hidden">
   <div class="card">
    <div class="row">
@@ -431,7 +520,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
   </div>
  </section>
 
- <!-- ==================== 4. สรุปเดือน/ปี ==================== -->
+ <!-- ==================== 5. สรุปเดือน/ปี ==================== -->
  <section id="dashboard" class="page hidden">
   <div class="card">
    <h2>ภาพรวมความสม่ำเสมอ</h2>
@@ -470,7 +559,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
   </div>
  </section>
 
- <!-- ==================== 5. น้ำหนัก ==================== -->
+ <!-- ==================== 6. น้ำหนัก ==================== -->
  <section id="weight" class="page hidden">
   <div class="card">
    <h2>บันทึกน้ำหนัก</h2>
@@ -491,7 +580,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
   </div>
  </section>
 
- <!-- ==================== 6. โปรไฟล์ & คำแนะนำ ==================== -->
+ <!-- ==================== 7. โปรไฟล์ & คำแนะนำ ==================== -->
  <section id="guide" class="page hidden">
   <div class="card">
    <h2>ตั้งค่าโปรไฟล์และเป้าหมายส่วนตัว</h2>
@@ -527,25 +616,21 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
   </div>
   <div class="notice"><strong>⚠️ ข้อควรระวังเรื่องหลังส่วนล่าง</strong><br>หากมีอาการปวดหลังส่วนล่างเป็น ๆ หาย ๆ ควรระวังท่าที่กดทับหลังล่าง หากท่าใดทำให้ปวดเพิ่มให้หยุดทันที และสามารถกดปุ่ม <strong>"✏️ แก้ไขท่า / จำนวนเซ็ต"</strong> เพื่อเปลี่ยนเป็นท่าที่ปลอดภัยต่อหลังได้ตลอดเวลา</div>
  </section>
- <footer>ข้อมูลแยกเก็บตามบัญชีผู้ใช้ในเบราว์เซอร์ของอุปกรณ์นี้ · PWA Ready</footer>
+ <footer>ข้อมูลแยกเก็บตามบัญชีผู้ใช้ในเบราว์เซอร์ของอุปกรณ์นี้ · PWA & IF Ready</footer>
 </main>
 </div>
 
 <script>
-// ==================== PWA Setup (Dynamic Icon, Manifest & Service Worker) ====================
+// ==================== PWA Setup ====================
 (function setupPWA(){
- // 1. สร้างไอคอนแอป 512x512 ด้วย Canvas อัตโนมัติ (ไม่ต้องพึ่งไฟล์รูปภายนอก)
  try {
   const canvas = document.createElement("canvas");
   canvas.width = 512; canvas.height = 512;
   const ctx = canvas.getContext("2d");
-  // พื้นหลังโค้งมนสีเข้ม
   ctx.fillStyle = "#142b32";
   ctx.fillRect(0, 0, 512, 512);
-  // วงกลมสีเขียวมินต์ตรงกลาง
   ctx.fillStyle = "#176b55";
   ctx.beginPath(); ctx.arc(256, 256, 195, 0, Math.PI * 2); ctx.fill();
-  // ข้อความ/สัญลักษณ์
   ctx.fillStyle = "#ffffff";
   ctx.font = "bold 150px sans-serif";
   ctx.textAlign = "center";
@@ -559,13 +644,12 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
   document.getElementById("appleIconLink").href = iconUrl;
   document.getElementById("favIconLink").href = iconUrl;
 
-  // 2. สร้าง Web App Manifest แบบฝังในตัว (Blob URL)
   const isHttp = location.protocol.startsWith("http");
   const startUrl = isHttp ? location.href : "./";
   const manifestObj = {
-   name: "Personal Fitness & Nutrition",
-   short_name: "Fit & Diet",
-   description: "ตารางออกกำลังกาย 7 วัน บันทึกโภชนาการ และติดตามน้ำหนักแบบแยก User",
+   name: "Personal Fitness & IF",
+   short_name: "Fit & IF",
+   description: "ตารางออกกำลังกาย 7 วัน จับเวลา IF บันทึกโภชนาการ และติดตามน้ำหนักแบบแยก User",
    start_url: startUrl,
    display: "standalone",
    background_color: "#142b32",
@@ -578,10 +662,9 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
   const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
   document.getElementById("manifestLink").href = URL.createObjectURL(manifestBlob);
 
-  // 3. ลงทะเบียน Service Worker (ทำงานเมื่อรันบน https:// หรือ localhost)
   if("serviceWorker" in navigator && isHttp){
    const swCode = `
-    const CACHE_NAME = 'fit-diet-pwa-v1';
+    const CACHE_NAME = 'fit-if-pwa-v2';
     self.addEventListener('install', e => {
      e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
      self.skipWaiting();
@@ -611,13 +694,11 @@ window.addEventListener("beforeinstallprompt", e => {
  deferredInstallPrompt = e;
  document.getElementById("nativeInstallBox").classList.remove("hidden");
 });
-
 window.addEventListener("appinstalled", () => {
  deferredInstallPrompt = null;
  document.getElementById("installModal").classList.add("hidden");
  document.querySelectorAll(".install-btn").forEach(b => b.classList.add("hidden"));
 });
-
 function openInstallGuide(){
  const modal = document.getElementById("installModal");
  const isLocalFile = location.protocol === "file:";
@@ -625,7 +706,6 @@ function openInstallGuide(){
  document.getElementById("nativeInstallBox").classList.toggle("hidden", !deferredInstallPrompt);
  modal.classList.remove("hidden");
 }
-
 document.getElementById("btnInstallAuth").onclick = openInstallGuide;
 document.getElementById("btnInstallHeader").onclick = openInstallGuide;
 document.getElementById("closeInstallModal").onclick = () => document.getElementById("installModal").classList.add("hidden");
@@ -639,83 +719,46 @@ document.getElementById("btnTriggerNativeInstall").onclick = async () => {
  if(outcome === "accepted") deferredInstallPrompt = null;
  document.getElementById("installModal").classList.add("hidden");
 };
-
-// ซ่อนปุ่มติดตั้งถ้าเปิดอยู่ในโหมดแอปที่ติดตั้งแล้ว (Standalone)
 if(window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true){
  document.querySelectorAll(".install-btn").forEach(b => b.classList.add("hidden"));
 }
 
 // ==================== Default Plans & Core App ====================
 const defaultPlans={
- mon:{
-  dayName:"จันทร์",
-  label:"อก · แขน · หน้าท้อง",
-  duration:"ประมาณ 30–35 นาที",
-  items:[
-   {id:"m1",name:"Dumbbell Floor Press",sets:"3 × 10",desc:"นอนหงายชันเข่าในท่าที่สบาย ดันดัมเบลขึ้น"},
-   {id:"m2",name:"Seated Biceps Curl",sets:"2 × 12",desc:"นั่งพิงพนักเก้าอี้ ยกดัมเบลโดยไม่เหวี่ยงตัว"},
-   {id:"m3",name:"Lying Triceps Extension",sets:"2 × 10",desc:"นอนพื้น งอและเหยียดข้อศอกอย่างควบคุม"},
-   {id:"m4",name:"Abdominal Bracing",sets:"3 × 10 วินาที",desc:"นอนหงายชันเข่า เกร็งหน้าท้องเบา ๆ ไม่กลั้นหายใจ"}
-  ]
- },
- tue:{
-  dayName:"อังคาร",
-  label:"คาร์ดิโอเบา · ยืดเหยียด",
-  duration:"ประมาณ 15–20 นาที",
-  items:[
-   {id:"tu1",name:"เดินเร็ว / เดินต่อเนื่อง",sets:"1 × 15–20 นาที",desc:"เดินในจังหวะที่พูดคุยได้ไม่หอบมาก เฉพาะเมื่อไม่มีอาการปวด"},
-   {id:"tu2",name:"ยืดเหยียดกล้ามเนื้ออกและไหล่",sets:"2 × 20 วินาที",desc:"ยืนกางแขนพิงขอบประตู ยืดหน้าอกเบา ๆ"},
-   {id:"tu3",name:"Cat-Cow Stretch (ท่าแมว-วัว)",sets:"2 × 8 ครั้ง",desc:"คลานสี่ขา ขยับกระดูกสันหลังช้า ๆ ลดความตึงหลังล่าง"}
-  ]
- },
- wed:{
-  dayName:"พุธ",
-  label:"หลัง · แขน · แกนกลางลำตัว",
-  duration:"ประมาณ 30–35 นาที",
-  items:[
-   {id:"w1",name:"Seated Scapular Retraction",sets:"2 × 12",desc:"นั่งหลังตรง ดึงสะบักเข้าหากันเบา ๆ"},
-   {id:"w2",name:"Hammer Curl",sets:"2 × 12",desc:"นั่งยกดัมเบล ฝ่ามือหันเข้าหากัน"},
-   {id:"w3",name:"Modified Bird Dog",sets:"2 × 8/ข้าง",desc:"เริ่มยืดแขนหรือขาทีละข้างโดยไม่แอ่นหลัง หากคุกเข่าเจ็บให้ข้าม"},
-   {id:"w4",name:"Dead Bug Heel Tap",sets:"2 × 8/ข้าง",desc:"นอนหงายแตะส้นเท้าสลับข้าง ควบคุมหลังให้อยู่ในท่าสบาย"}
-  ]
- },
- thu:{
-  dayName:"พฤหัสบดี",
-  label:"วันพักฟื้น (Active Recovery)",
-  duration:"พักผ่อน / ยืดเบา 10 นาที",
-  items:[
-   {id:"th1",name:"พักกล้ามเนื้อและนอนหลับ",sets:"7–8 ชั่วโมง",desc:"ให้ร่างกายซ่อมแซมกล้ามเนื้อจากการฝึก"},
-   {id:"th2",name:"ยืดเหยียดน่องและต้นขาด้านหลัง",sets:"2 × 20 วินาที",desc:"นั่งเหยียดขาบนเก้าอี้ ค่อย ๆ ก้มตัวเบา ๆ เท่าที่ตึงสบาย"}
-  ]
- },
- fri:{
-  dayName:"ศุกร์",
-  label:"ขา · ก้น · อก",
-  duration:"ประมาณ 30–35 นาที",
-  items:[
-   {id:"f1",name:"Sit to Stand",sets:"2 × 8",desc:"ลุกและนั่งเก้าอี้ที่มั่นคงและสูงพอ ทำเฉพาะเมื่อไม่ปวด"},
-   {id:"f2",name:"Standing Hip Abduction",sets:"2 × 10/ข้าง",desc:"จับเก้าอี้มั่นคง ยกขาออกด้านข้างโดยไม่เอียงลำตัว"},
-   {id:"f3",name:"Glute Squeeze",sets:"2 × 12",desc:"นอนหงาย เกร็งกล้ามเนื้อก้นเบา ๆ"},
-   {id:"f4",name:"Dumbbell Floor Press",sets:"2 × 10",desc:"นอนพื้น ดันดัมเบลขึ้นอย่างควบคุม"}
-  ]
- },
- sat:{
-  dayName:"เสาร์",
-  label:"เดินเบา · ขยับร่างกาย",
-  duration:"ประมาณ 15–20 นาที",
-  items:[
-   {id:"sa1",name:"เดินเบาผ่อนคลาย",sets:"1 × 15–20 นาที",desc:"เดินรับอากาศ หรือเดินในบ้าน/สวน เฉพาะเมื่อไม่ปวด"},
-   {id:"sa2",name:"หมุนหัวไหล่และข้อต่อเบา ๆ",sets:"2 × 10 ครั้ง",desc:"หมุนไหล่ไปข้างหน้า-หลังช้า ๆ คลายความตึงสะสม"}
-  ]
- },
- sun:{
-  dayName:"อาทิตย์",
-  label:"วันพักผ่อนเต็มที่",
-  duration:"พักฟื้น",
-  items:[
-   {id:"su1",name:"พักผ่อนเต็มที่และเตรียมตัวสัปดาห์ใหม่",sets:"1 วัน",desc:"ดื่มน้ำให้เพียงพอ เตรียมอาหารโปรตีนสูงสำหรับสัปดาห์ถัดไป"}
-  ]
- }
+ mon:{dayName:"จันทร์",label:"อก · แขน · หน้าท้อง",duration:"ประมาณ 30–35 นาที",items:[
+  {id:"m1",name:"Dumbbell Floor Press",sets:"3 × 10",desc:"นอนหงายชันเข่าในท่าที่สบาย ดันดัมเบลขึ้น"},
+  {id:"m2",name:"Seated Biceps Curl",sets:"2 × 12",desc:"นั่งพิงพนักเก้าอี้ ยกดัมเบลโดยไม่เหวี่ยงตัว"},
+  {id:"m3",name:"Lying Triceps Extension",sets:"2 × 10",desc:"นอนพื้น งอและเหยียดข้อศอกอย่างควบคุม"},
+  {id:"m4",name:"Abdominal Bracing",sets:"3 × 10 วินาที",desc:"นอนหงายชันเข่า เกร็งหน้าท้องเบา ๆ ไม่กลั้นหายใจ"}
+ ]},
+ tue:{dayName:"อังคาร",label:"คาร์ดิโอเบา · ยืดเหยียด",duration:"ประมาณ 15–20 นาที",items:[
+  {id:"tu1",name:"เดินเร็ว / เดินต่อเนื่อง",sets:"1 × 15–20 นาที",desc:"เดินในจังหวะที่พูดคุยได้ไม่หอบมาก เฉพาะเมื่อไม่มีอาการปวด"},
+  {id:"tu2",name:"ยืดเหยียดกล้ามเนื้ออกและไหล่",sets:"2 × 20 วินาที",desc:"ยืนกางแขนพิงขอบประตู ยืดหน้าอกเบา ๆ"},
+  {id:"tu3",name:"Cat-Cow Stretch (ท่าแมว-วัว)",sets:"2 × 8 ครั้ง",desc:"คลานสี่ขา ขยับกระดูกสันหลังช้า ๆ ลดความตึงหลังล่าง"}
+ ]},
+ wed:{dayName:"พุธ",label:"หลัง · แขน · แกนกลางลำตัว",duration:"ประมาณ 30–35 นาที",items:[
+  {id:"w1",name:"Seated Scapular Retraction",sets:"2 × 12",desc:"นั่งหลังตรง ดึงสะบักเข้าหากันเบา ๆ"},
+  {id:"w2",name:"Hammer Curl",sets:"2 × 12",desc:"นั่งยกดัมเบล ฝ่ามือหันเข้าหากัน"},
+  {id:"w3",name:"Modified Bird Dog",sets:"2 × 8/ข้าง",desc:"เริ่มยืดแขนหรือขาทีละข้างโดยไม่แอ่นหลัง หากคุกเข่าเจ็บให้ข้าม"},
+  {id:"w4",name:"Dead Bug Heel Tap",sets:"2 × 8/ข้าง",desc:"นอนหงายแตะส้นเท้าสลับข้าง ควบคุมหลังให้อยู่ในท่าสบาย"}
+ ]},
+ thu:{dayName:"พฤหัสบดี",label:"วันพักฟื้น (Active Recovery)",duration:"พักผ่อน / ยืดเบา 10 นาที",items:[
+  {id:"th1",name:"พักกล้ามเนื้อและนอนหลับ",sets:"7–8 ชั่วโมง",desc:"ให้ร่างกายซ่อมแซมกล้ามเนื้อจากการฝึก"},
+  {id:"th2",name:"ยืดเหยียดน่องและต้นขาด้านหลัง",sets:"2 × 20 วินาที",desc:"นั่งเหยียดขาบนเก้าอี้ ค่อย ๆ ก้มตัวเบา ๆ เท่าที่ตึงสบาย"}
+ ]},
+ fri:{dayName:"ศุกร์",label:"ขา · ก้น · อก",duration:"ประมาณ 30–35 นาที",items:[
+  {id:"f1",name:"Sit to Stand",sets:"2 × 8",desc:"ลุกและนั่งเก้าอี้ที่มั่นคงและสูงพอ ทำเฉพาะเมื่อไม่ปวด"},
+  {id:"f2",name:"Standing Hip Abduction",sets:"2 × 10/ข้าง",desc:"จับเก้าอี้มั่นคง ยกขาออกด้านข้างโดยไม่เอียงลำตัว"},
+  {id:"f3",name:"Glute Squeeze",sets:"2 × 12",desc:"นอนหงาย เกร็งกล้ามเนื้อก้นเบา ๆ"},
+  {id:"f4",name:"Dumbbell Floor Press",sets:"2 × 10",desc:"นอนพื้น ดันดัมเบลขึ้นอย่างควบคุม"}
+ ]},
+ sat:{dayName:"เสาร์",label:"เดินเบา · ขยับร่างกาย",duration:"ประมาณ 15–20 นาที",items:[
+  {id:"sa1",name:"เดินเบาผ่อนคลาย",sets:"1 × 15–20 นาที",desc:"เดินรับอากาศ หรือเดินในบ้าน/สวน เฉพาะเมื่อไม่ปวด"},
+  {id:"sa2",name:"หมุนหัวไหล่และข้อต่อเบา ๆ",sets:"2 × 10 ครั้ง",desc:"หมุนไหล่ไปข้างหน้า-หลังช้า ๆ คลายความตึงสะสม"}
+ ]},
+ sun:{dayName:"อาทิตย์",label:"วันพักผ่อนเต็มที่",duration:"พักฟื้น",items:[
+  {id:"su1",name:"พักผ่อนเต็มที่และเตรียมตัวสัปดาห์ใหม่",sets:"1 วัน",desc:"ดื่มน้ำให้เพียงพอ เตรียมอาหารโปรตีนสูงสำหรับสัปดาห์ถัดไป"}
+ ]}
 };
 
 const $=id=>document.getElementById(id);
@@ -734,14 +777,10 @@ function migrateLegacyData(){
   const legacyUser = { id: legacyId, name: "ผู้ใช้งานหลัก", pin: "", height: 173, startWeight: 100, goalWeight: 75 };
   users.push(legacyUser);
   localStorage.setItem("fit_users_list", JSON.stringify(users));
-
   const keys = ["checked","weights","activity","measures","custom_plans","nutri_goals","nutri_logs"];
   keys.forEach(k => {
    const val = localStorage.getItem("fit_" + k);
-   if(val !== null){
-    localStorage.setItem(`fit_${legacyId}_${k}`, val);
-    localStorage.removeItem("fit_" + k);
-   }
+   if(val !== null){ localStorage.setItem(`fit_${legacyId}_${k}`, val); localStorage.removeItem("fit_" + k); }
   });
  }
 }
@@ -760,6 +799,8 @@ let nutriGoals = {cal:1850, pro:130, water:2500};
 let nutriLogs = {};
 let activity = {};
 let measures = [];
+let ifState = { mode: "16/8", startTime: null };
+let ifLogs = [];
 let selectedDate = todayISO();
 let shownMonth = todayISO().slice(0,7);
 
@@ -775,6 +816,8 @@ function loadUserData(){
  measures = JSON.parse(localStorage.getItem(getUserKey("measures")) || "[]");
  nutriGoals = JSON.parse(localStorage.getItem(getUserKey("nutri_goals")) || '{"cal":1850,"pro":130,"water":2500}');
  nutriLogs = JSON.parse(localStorage.getItem(getUserKey("nutri_logs")) || "{}");
+ ifState = JSON.parse(localStorage.getItem(getUserKey("if_state")) || '{"mode":"16/8","startTime":null}');
+ ifLogs = JSON.parse(localStorage.getItem(getUserKey("if_logs")) || "[]");
 
  currentDay = "mon";
  isEditMode = false;
@@ -796,7 +839,7 @@ function loadUserData(){
  document.querySelectorAll(".page").forEach((x,i)=>x.classList.toggle("hidden", i!==0));
  document.querySelectorAll("[data-day]").forEach((x,i)=>x.classList.toggle("active", i===0));
 
- renderDay(); renderWeights(); renderNutrition(); renderCalendar(); renderDashboard();
+ renderDay(); renderWeights(); renderNutrition(); renderIF(); renderCalendar(); renderDashboard();
 }
 
 function showAuthScreen(){
@@ -804,7 +847,6 @@ function showAuthScreen(){
  $("appScreen").classList.add("hidden");
  renderUserListOnAuth();
 }
-
 function loginSuccess(userId){
  activeUserId = userId;
  localStorage.setItem("fit_active_user_id", userId);
@@ -812,13 +854,8 @@ function loginSuccess(userId){
  $("appScreen").classList.remove("hidden");
  loadUserData();
 }
-
 function renderUserListOnAuth(){
- if(users.length === 0){
-  $("existingUsersBox").classList.add("hidden");
-  switchAuthTab("register");
-  return;
- }
+ if(users.length === 0){ $("existingUsersBox").classList.add("hidden"); switchAuthTab("register"); return; }
  $("existingUsersBox").classList.remove("hidden");
  $("userListContainer").innerHTML = users.map(u => {
   const wList = JSON.parse(localStorage.getItem(`fit_${u.id}_weights`) || "[]");
@@ -833,28 +870,22 @@ function renderUserListOnAuth(){
      </div>
     </div>
     <span style="color:var(--brand);font-weight:700;font-size:13px">เข้าใช้งาน →</span>
-   </button>
-  `;
+   </button>`;
  }).join("");
-
  $("userListContainer").querySelectorAll(".user-card-btn").forEach(btn => {
   btn.onclick = () => {
    const u = users.find(x => x.id === btn.dataset.uid);
    if(!u) return;
-   if(!u.pin){
-    loginSuccess(u.id);
-   } else {
+   if(!u.pin) loginSuccess(u.id);
+   else {
     switchAuthTab("login");
-    $("loginName").value = u.name;
-    $("loginPin").value = "";
-    $("loginPin").focus();
+    $("loginName").value = u.name; $("loginPin").value = ""; $("loginPin").focus();
     $("loginError").textContent = "กรุณากรอกรหัส PIN ของ " + u.name;
     $("loginError").classList.remove("hidden");
    }
   };
  });
 }
-
 function switchAuthTab(tab){
  const isReg = tab === "register";
  $("tabRegisterBtn").classList.toggle("active", isReg);
@@ -863,7 +894,6 @@ function switchAuthTab(tab){
  $("loginForm").classList.toggle("hidden", isReg);
  $("loginError").classList.add("hidden");
 }
-
 $("tabRegisterBtn").onclick = () => switchAuthTab("register");
 $("tabLoginBtn").onclick = () => switchAuthTab("login");
 
@@ -872,26 +902,19 @@ $("registerForm").addEventListener("submit", e => {
  const name = $("regName").value.trim();
  if(!name) return;
  if(users.some(u => u.name.toLowerCase() === name.toLowerCase())){
-  alert("มีชื่อผู้ใช้งานนี้อยู่แล้ว กรุณาใช้ชื่ออื่นหรือกดเข้าสู่ระบบ");
-  return;
+  alert("มีชื่อผู้ใช้งานนี้อยู่แล้ว กรุณาใช้ชื่ออื่นหรือกดเข้าสู่ระบบ"); return;
  }
  const startW = Number($("regStartW").value) || 80;
  const goalW = Number($("regGoalW").value) || 70;
  const height = Number($("regHeight").value) || 170;
  const initPro = Math.round(startW * 1.3);
  const initCal = goalW < startW ? Math.round(startW * 20) : Math.round(startW * 25);
-
  const newId = "u_" + Date.now();
- const newUser = { id: newId, name, pin: $("regPin").value.trim(), height, startWeight: startW, goalWeight: goalW };
- users.push(newUser);
+ users.push({ id: newId, name, pin: $("regPin").value.trim(), height, startWeight: startW, goalWeight: goalW });
  saveUsersList();
-
  localStorage.setItem(`fit_${newId}_nutri_goals`, JSON.stringify({
-  cal: Math.max(1200, Math.min(2800, initCal)),
-  pro: Math.max(60, Math.min(220, initPro)),
-  water: 2500
+  cal: Math.max(1200, Math.min(2800, initCal)), pro: Math.max(60, Math.min(220, initPro)), water: 2500
  }));
-
  $("regName").value = ""; $("regPin").value = "";
  loginSuccess(newId);
 });
@@ -901,129 +924,65 @@ $("loginForm").addEventListener("submit", e => {
  const name = $("loginName").value.trim().toLowerCase();
  const pin = $("loginPin").value.trim();
  const found = users.find(u => u.name.toLowerCase() === name);
- if(!found){
-  $("loginError").textContent = "ไม่พบชื่อผู้ใช้งานนี้ในระบบ";
-  $("loginError").classList.remove("hidden");
-  return;
- }
- if(found.pin && found.pin !== pin){
-  $("loginError").textContent = "รหัส PIN ไม่ถูกต้อง";
-  $("loginError").classList.remove("hidden");
-  return;
- }
+ if(!found){ $("loginError").textContent = "ไม่พบชื่อผู้ใช้งานนี้ในระบบ"; $("loginError").classList.remove("hidden"); return; }
+ if(found.pin && found.pin !== pin){ $("loginError").textContent = "รหัส PIN ไม่ถูกต้อง"; $("loginError").classList.remove("hidden"); return; }
  loginSuccess(found.id);
 });
 
-$("btnSwitchUser").onclick = () => {
- activeUserId = null;
- localStorage.removeItem("fit_active_user_id");
- showAuthScreen();
-};
+$("btnSwitchUser").onclick = () => { activeUserId = null; localStorage.removeItem("fit_active_user_id"); showAuthScreen(); };
 
 $("profileForm").addEventListener("submit", e => {
  e.preventDefault();
- const u = getActiveUser();
- if(!u) return;
- const newName = $("profName").value.trim();
- if(!newName) return;
- if(users.some(x => x.id !== u.id && x.name.toLowerCase() === newName.toLowerCase())){
-  alert("ชื่อผู้ใช้งานนี้ซ้ำกับบัญชีอื่น");
-  return;
- }
- u.name = newName;
- u.pin = $("profPin").value.trim();
- u.height = Number($("profHeight").value) || 170;
- u.startWeight = Number($("profStartW").value) || 80;
- u.goalWeight = Number($("profGoalW").value) || 70;
+ const u = getActiveUser(); if(!u) return;
+ const newName = $("profName").value.trim(); if(!newName) return;
+ if(users.some(x => x.id !== u.id && x.name.toLowerCase() === newName.toLowerCase())){ alert("ชื่อผู้ใช้งานนี้ซ้ำกับบัญชีอื่น"); return; }
+ u.name = newName; u.pin = $("profPin").value.trim();
+ u.height = Number($("profHeight").value) || 170; u.startWeight = Number($("profStartW").value) || 80; u.goalWeight = Number($("profGoalW").value) || 70;
  saveUsersList();
-
- $("currentUserName").textContent = u.name;
- $("backupUserName").textContent = u.name;
- $("headerTitle").textContent = `Fitness ${u.startWeight} → ${u.goalWeight} KG`;
- $("headerGoal").textContent = u.goalWeight;
- renderWeights();
- alert("บันทึกข้อมูลโปรไฟล์เรียบร้อย");
+ $("currentUserName").textContent = u.name; $("backupUserName").textContent = u.name;
+ $("headerTitle").textContent = `Fitness ${u.startWeight} → ${u.goalWeight} KG`; $("headerGoal").textContent = u.goalWeight;
+ renderWeights(); alert("บันทึกข้อมูลโปรไฟล์เรียบร้อย");
 });
 
 $("btnDeleteUser").onclick = () => {
- const u = getActiveUser();
- if(!u) return;
- if(confirm(`ยืนยันการลบบัญชี "${u.name}" และข้อมูลการฝึก/อาหารทั้งหมดของบัญชีนี้ถาวรหรือไม่?`)){
-  const keys = ["checked","weights","activity","measures","custom_plans","nutri_goals","nutri_logs"];
-  keys.forEach(k => localStorage.removeItem(`fit_${u.id}_${k}`));
-  users = users.filter(x => x.id !== u.id);
-  saveUsersList();
-  activeUserId = null;
-  localStorage.removeItem("fit_active_user_id");
-  showAuthScreen();
+ const u = getActiveUser(); if(!u) return;
+ if(confirm(`ยืนยันการลบบัญชี "${u.name}" และข้อมูลทั้งหมดของบัญชีนี้ถาวรหรือไม่?`)){
+  ["checked","weights","activity","measures","custom_plans","nutri_goals","nutri_logs","if_state","if_logs"].forEach(k => localStorage.removeItem(`fit_${u.id}_${k}`));
+  users = users.filter(x => x.id !== u.id); saveUsersList();
+  activeUserId = null; localStorage.removeItem("fit_active_user_id"); showAuthScreen();
  }
 };
 
 // ==================== 1. ตารางฝึก 7 วัน ====================
-function savePlans(){
- localStorage.setItem(getUserKey("custom_plans"), JSON.stringify(plans));
- renderSelectedDate();
-}
-
+function savePlans(){ localStorage.setItem(getUserKey("custom_plans"), JSON.stringify(plans)); renderSelectedDate(); }
 function renderDay(){
- const p = plans[currentDay];
- const done = checked[currentDay] || [];
-
- $("focus").textContent = p.label;
- $("duration").textContent = p.duration || "";
- $("editFocusInput").value = p.label;
- $("editDurationInput").value = p.duration || "";
-
- $("viewHeader").classList.toggle("hidden", isEditMode);
- $("editDayMeta").classList.toggle("hidden", !isEditMode);
- $("progressSection").classList.toggle("hidden", isEditMode);
- $("addExerciseArea").classList.toggle("hidden", !isEditMode);
+ const p = plans[currentDay], done = checked[currentDay] || [];
+ $("focus").textContent = p.label; $("duration").textContent = p.duration || "";
+ $("editFocusInput").value = p.label; $("editDurationInput").value = p.duration || "";
+ $("viewHeader").classList.toggle("hidden", isEditMode); $("editDayMeta").classList.toggle("hidden", !isEditMode);
+ $("progressSection").classList.toggle("hidden", isEditMode); $("addExerciseArea").classList.toggle("hidden", !isEditMode);
  $("resetDefaultPlans").classList.toggle("hidden", !isEditMode);
 
  const editBtn = $("toggleEditMode");
- if(isEditMode){
-  editBtn.textContent = "✅ บันทึกและเสร็จสิ้น";
-  editBtn.classList.remove("secondary");
-  editBtn.classList.add("primary");
- } else {
-  editBtn.textContent = "✏️ แก้ไขท่า / จำนวนเซ็ต";
-  editBtn.classList.remove("primary");
-  editBtn.classList.add("secondary");
- }
+ editBtn.textContent = isEditMode ? "✅ บันทึกและเสร็จสิ้น" : "✏️ แก้ไขท่า / จำนวนเซ็ต";
+ editBtn.classList.toggle("primary", isEditMode); editBtn.classList.toggle("secondary", !isEditMode);
 
  if(!isEditMode){
-  if(p.items.length === 0){
-   $("exerciseList").innerHTML = `<p class="muted" style="text-align:center;padding:20px 0">ยังไม่มีรายการท่าฝึกในวันนี้ กด "✏️ แก้ไขท่า / จำนวนเซ็ต" เพื่อเพิ่มท่า</p>`;
-  } else {
-   $("exerciseList").innerHTML = p.items.map((x)=>`
-    <label class="exercise ${done.includes(x.id)?"done":""}">
-     <input type="checkbox" data-ex="${x.id}" ${done.includes(x.id)?"checked":""}>
-     <span class="details">
-      <h3>${escapeHtml(x.name)}</h3>
-      <div class="sets">${escapeHtml(x.sets)}</div>
-      <div class="muted">${escapeHtml(x.desc)}</div>
-     </span>
-    </label>
-   `).join("");
-  }
-
+  $("exerciseList").innerHTML = p.items.length === 0
+   ? `<p class="muted" style="text-align:center;padding:20px 0">ยังไม่มีรายการท่าฝึกในวันนี้ กด "✏️ แก้ไขท่า / จำนวนเซ็ต" เพื่อเพิ่มท่า</p>`
+   : p.items.map(x=>`<label class="exercise ${done.includes(x.id)?"done":""}"><input type="checkbox" data-ex="${x.id}" ${done.includes(x.id)?"checked":""}><span class="details"><h3>${escapeHtml(x.name)}</h3><div class="sets">${escapeHtml(x.sets)}</div><div class="muted">${escapeHtml(x.desc)}</div></span></label>`).join("");
   $("exerciseList").querySelectorAll("input[type='checkbox']").forEach(el=>el.addEventListener("change",()=>{
    let arr = checked[currentDay] || [];
    checked[currentDay] = el.checked ? [...arr, el.dataset.ex] : arr.filter(v=>v!==el.dataset.ex);
-   localStorage.setItem(getUserKey("checked"), JSON.stringify(checked));
-   renderDay();
+   localStorage.setItem(getUserKey("checked"), JSON.stringify(checked)); renderDay();
   }));
-
   const validDone = done.filter(id => p.items.some(item => item.id === id));
   const n = validDone.length, total = p.items.length, pct = total ? Math.round(n/total*100) : 0;
-  $("dayProgress").textContent = `${n}/${total} ท่า`;
-  $("percent").textContent = pct + "%";
-  $("progressBar").style.width = pct + "%";
+  $("dayProgress").textContent = `${n}/${total} ท่า`; $("percent").textContent = pct + "%"; $("progressBar").style.width = pct + "%";
  } else {
-  if(p.items.length === 0){
-   $("exerciseList").innerHTML = `<p class="muted" style="text-align:center;padding:12px 0">ยังไม่มีท่าฝึก กดปุ่มด้านล่างเพื่อเพิ่มท่าใหม่</p>`;
-  } else {
-   $("exerciseList").innerHTML = p.items.map((x, idx)=>`
+  $("exerciseList").innerHTML = p.items.length === 0
+   ? `<p class="muted" style="text-align:center;padding:12px 0">ยังไม่มีท่าฝึก กดปุ่มด้านล่างเพื่อเพิ่มท่าใหม่</p>`
+   : p.items.map((x, idx)=>`
     <div class="edit-box" data-idx="${idx}">
      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
       <strong style="font-size:13px;color:var(--brand)">ท่าที่ ${idx+1}</strong>
@@ -1038,10 +997,7 @@ function renderDay(){
       <div><label>เซ็ต × ครั้ง / เวลา</label><input type="text" class="inp-sets" value="${escapeAttr(x.sets)}"></div>
      </div>
      <div><label>คำอธิบาย / วิธีฝึก / น้ำหนักที่ใช้</label><input type="text" class="inp-desc" value="${escapeAttr(x.desc)}"></div>
-    </div>
-   `).join("");
-  }
-
+    </div>`).join("");
   $("exerciseList").querySelectorAll(".edit-box").forEach(box=>{
    const idx = Number(box.dataset.idx);
    box.querySelector(".inp-name").addEventListener("input", e=>{ plans[currentDay].items[idx].name = e.target.value; savePlans(); });
@@ -1051,46 +1007,25 @@ function renderDay(){
     const removedId = plans[currentDay].items[idx].id;
     plans[currentDay].items.splice(idx, 1);
     if(checked[currentDay]) checked[currentDay] = checked[currentDay].filter(id => id !== removedId);
-    localStorage.setItem(getUserKey("checked"), JSON.stringify(checked));
-    savePlans(); renderDay();
+    localStorage.setItem(getUserKey("checked"), JSON.stringify(checked)); savePlans(); renderDay();
    };
-   box.querySelector(".btn-up").onclick = ()=>{
-    if(idx > 0){
-     const arr = plans[currentDay].items;
-     [arr[idx-1], arr[idx]] = [arr[idx], arr[idx-1]];
-     savePlans(); renderDay();
-    }
-   };
-   box.querySelector(".btn-down").onclick = ()=>{
-    const arr = plans[currentDay].items;
-    if(idx < arr.length - 1){
-     [arr[idx+1], arr[idx]] = [arr[idx], arr[idx+1]];
-     savePlans(); renderDay();
-    }
-   };
+   box.querySelector(".btn-up").onclick = ()=>{ if(idx>0){ const a=plans[currentDay].items; [a[idx-1],a[idx]]=[a[idx],a[idx-1]]; savePlans(); renderDay(); } };
+   box.querySelector(".btn-down").onclick = ()=>{ if(idx<plans[currentDay].items.length-1){ const a=plans[currentDay].items; [a[idx+1],a[idx]]=[a[idx],a[idx+1]]; savePlans(); renderDay(); } };
   });
  }
 }
-
 $("editFocusInput").addEventListener("input", e=>{ plans[currentDay].label = e.target.value; savePlans(); });
 $("editDurationInput").addEventListener("input", e=>{ plans[currentDay].duration = e.target.value; savePlans(); });
 $("toggleEditMode").onclick = ()=>{ isEditMode = !isEditMode; renderDay(); };
-$("btnAddExercise").onclick = ()=>{
- plans[currentDay].items.push({ id: currentDay + "_" + Date.now(), name: "ท่าฝึกใหม่", sets: "3 × 10", desc: "ระบุรายละเอียดท่าฝึกหรือน้ำหนักที่ใช้" });
- savePlans(); renderDay();
-};
+$("btnAddExercise").onclick = ()=>{ plans[currentDay].items.push({ id: currentDay + "_" + Date.now(), name: "ท่าฝึกใหม่", sets: "3 × 10", desc: "ระบุรายละเอียดท่าฝึกหรือน้ำหนักที่ใช้" }); savePlans(); renderDay(); };
 $("resetDefaultPlans").onclick = ()=>{
  if(confirm("ต้องการคืนค่าตารางฝึกทั้ง 7 วันกลับเป็นค่าเริ่มต้นใช่หรือไม่?")){
-  plans = JSON.parse(JSON.stringify(defaultPlans));
-  localStorage.removeItem(getUserKey("custom_plans"));
+  plans = JSON.parse(JSON.stringify(defaultPlans)); localStorage.removeItem(getUserKey("custom_plans"));
   isEditMode = false; renderDay(); renderSelectedDate();
  }
 };
-
 document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{
- currentDay = b.dataset.day;
- document.querySelectorAll("[data-day]").forEach(x=>x.classList.toggle("active",x===b));
- renderDay();
+ currentDay = b.dataset.day; document.querySelectorAll("[data-day]").forEach(x=>x.classList.toggle("active",x===b)); renderDay();
 }));
 $("resetDay").onclick=()=>{ checked[currentDay]=[]; localStorage.setItem(getUserKey("checked"),JSON.stringify(checked)); renderDay(); };
 
@@ -1100,22 +1035,184 @@ document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()
  if(b.dataset.tab==="calendar") renderCalendar();
  if(b.dataset.tab==="dashboard") renderDashboard();
  if(b.dataset.tab==="nutrition") renderNutrition();
+ if(b.dataset.tab==="if_timer") renderIF();
 }));
 
-// ==================== 2. โภชนาการ ====================
+// ==================== 2. จับเวลาและบันทึกการทำ IF ====================
+function getFastHoursFromMode(mode){
+ const parts = String(mode || "16/8").split("/");
+ return Number(parts[0]) || 16;
+}
+function saveIFState(){
+ localStorage.setItem(getUserKey("if_state"), JSON.stringify(ifState));
+}
+function saveIFLogs(){
+ localStorage.setItem(getUserKey("if_logs"), JSON.stringify(ifLogs));
+}
+function formatDurationHMS(totalSec){
+ const s = Math.max(0, Math.floor(totalSec));
+ const h = Math.floor(s / 3600);
+ const m = Math.floor((s % 3600) / 60);
+ const sec = s % 60;
+ return `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(sec).padStart(2,"0")}`;
+}
+function formatShortDateTime(ts){
+ if(!ts) return "—";
+ const d = new Date(ts);
+ return d.toLocaleString("th-TH", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" });
+}
+
+function renderIF(){
+ const targetHours = getFastHoursFromMode(ifState.mode);
+ const feedHours = 24 - targetHours;
+ $("ifPlanBadge").textContent = `สูตร ${ifState.mode} (อด ${targetHours} ชม. / กิน ${feedHours} ชม.)`;
+
+ document.querySelectorAll("[data-if-mode]").forEach(btn => {
+  btn.classList.toggle("active", btn.dataset.ifMode === ifState.mode);
+ });
+
+ const targetSec = targetHours * 3600;
+ if(!ifState.startTime){
+  $("ifPhaseTag").textContent = "พร้อมเริ่มอดอาหาร (Fasting)";
+  $("ifPhaseTag").classList.remove("eating");
+  $("ifCountdownText").textContent = formatDurationHMS(targetSec);
+  $("ifStatusSub").textContent = `เป้าหมายอด ${targetHours} ชั่วโมง · ช่วงเวลากิน ${feedHours} ชั่วโมง`;
+  $("ifProgressLabel").textContent = "ความคืบหน้าช่วงอด";
+  $("ifProgressPct").textContent = "0%";
+  $("ifProgressBar").style.width = "0%";
+  $("ifStartDisp").textContent = "—";
+  $("ifTargetEndDisp").textContent = "—";
+  $("btnStartFast").classList.remove("hidden");
+  $("btnEndFast").classList.add("hidden");
+  $("btnCancelFast").classList.add("hidden");
+ } else {
+  const now = Date.now();
+  const elapsedSec = Math.max(0, Math.floor((now - ifState.startTime) / 1000));
+  const remSec = targetSec - elapsedSec;
+  const pct = Math.min(100, Math.round(elapsedSec / targetSec * 100));
+  const targetEndTs = ifState.startTime + targetSec * 1000;
+
+  $("ifStartDisp").textContent = formatShortDateTime(ifState.startTime);
+  $("ifTargetEndDisp").textContent = formatShortDateTime(targetEndTs);
+  $("btnStartFast").classList.add("hidden");
+  $("btnEndFast").classList.remove("hidden");
+  $("btnCancelFast").classList.remove("hidden");
+
+  if(remSec > 0){
+   $("ifPhaseTag").textContent = "🔥 กำลังอดอาหาร (Fasting)";
+   $("ifPhaseTag").classList.remove("eating");
+   $("ifCountdownText").textContent = formatDurationHMS(remSec);
+   $("ifStatusSub").textContent = `อดมาแล้ว ${formatDurationHMS(elapsedSec)} · เหลืออีก ${formatDurationHMS(remSec)}`;
+   $("ifProgressLabel").textContent = "ความคืบหน้าช่วงอด";
+   $("ifProgressPct").textContent = pct + "%";
+   $("ifProgressBar").style.width = pct + "%";
+  } else {
+   const overSec = Math.abs(remSec);
+   $("ifPhaseTag").textContent = "✅ ครบกำหนดอดแล้ว! เข้าสู่ช่วงกินได้ (Eating Window)";
+   $("ifPhaseTag").classList.add("eating");
+   $("ifCountdownText").textContent = "+" + formatDurationHMS(overSec);
+   $("ifStatusSub").textContent = `อดครบ ${targetHours} ชม. แล้ว (เกินมา ${formatDurationHMS(overSec)}) กด "จบช่วงอด & บันทึกผล" ได้เลย`;
+   $("ifProgressLabel").textContent = "ครบเป้าช่วงอดแล้ว";
+   $("ifProgressPct").textContent = "100%";
+   $("ifProgressBar").style.width = "100%";
+  }
+ }
+
+ if(ifLogs.length === 0){
+  $("ifHistoryList").innerHTML = `<p class="muted" style="text-align:center;padding:12px 0">ยังไม่มีประวัติการบันทึก IF</p>`;
+ } else {
+  $("ifHistoryList").innerHTML = [...ifLogs].reverse().map((item, revIdx) => {
+   const realIdx = ifLogs.length - 1 - revIdx;
+   return `
+    <div class="if-log-item">
+     <div>
+      <div><span class="meal-tag">${escapeHtml(item.mode)}</span><strong>อดได้ ${Number(item.hours).toFixed(1)} ชม.</strong></div>
+      <div class="muted" style="margin-top:3px">วันที่ ${escapeHtml(item.date)}${item.note ? " · " + escapeHtml(item.note) : ""}</div>
+     </div>
+     <button type="button" class="danger" data-del-if="${realIdx}">ลบ</button>
+    </div>`;
+  }).join("");
+  $("ifHistoryList").querySelectorAll("[data-del-if]").forEach(btn => {
+   btn.onclick = () => {
+    ifLogs.splice(Number(btn.dataset.delIf), 1);
+    saveIFLogs(); renderIF();
+   };
+  });
+ }
+}
+
+document.querySelectorAll("[data-if-mode]").forEach(btn => {
+ btn.onclick = () => {
+  ifState.mode = btn.dataset.ifMode;
+  saveIFState(); renderIF();
+ };
+});
+
+$("btnStartFast").onclick = () => {
+ ifState.startTime = Date.now();
+ saveIFState(); renderIF();
+};
+
+$("btnEndFast").onclick = () => {
+ if(!ifState.startTime) return;
+ const elapsedHours = Math.round(((Date.now() - ifState.startTime) / 3600000) * 10) / 10;
+ const targetH = getFastHoursFromMode(ifState.mode);
+ const statusNote = elapsedHours >= targetH ? "ครบตามเป้า" : "จบก่อนครบเป้า";
+ ifLogs.push({
+  date: todayISO(),
+  mode: ifState.mode,
+  hours: Math.max(0.1, elapsedHours),
+  note: statusNote
+ });
+ saveIFLogs();
+ ifState.startTime = null;
+ saveIFState();
+ renderIF();
+ alert(`บันทึกการทำ IF เรียบร้อย (${elapsedHours} ชม. · ${statusNote})`);
+};
+
+$("btnCancelFast").onclick = () => {
+ if(confirm("ต้องการยกเลิกการจับเวลารอบนี้โดยไม่บันทึกใช่หรือไม่?")){
+  ifState.startTime = null;
+  saveIFState(); renderIF();
+ }
+};
+
+$("ifLogDate").value = todayISO();
+$("ifManualForm").addEventListener("submit", e => {
+ e.preventDefault();
+ const d = $("ifLogDate").value || todayISO();
+ const mode = $("ifLogFormula").value;
+ const hrs = Number($("ifLogHours").value);
+ if(!hrs || hrs <= 0) return;
+ const targetH = getFastHoursFromMode(mode);
+ ifLogs.push({
+  date: d,
+  mode,
+  hours: hrs,
+  note: hrs >= targetH ? "ครบตามเป้า" : "บันทึกเอง"
+ });
+ ifLogs.sort((a,b)=>a.date.localeCompare(b.date));
+ saveIFLogs();
+ $("ifLogHours").value = "";
+ renderIF();
+});
+
+// อัปเดตตัวนับเวลาทุกวินาทีเมื่อกำลังจับเวลาอยู่
+setInterval(() => {
+ if(activeUserId && ifState && ifState.startTime && !$("if_timer").classList.contains("hidden")){
+  renderIF();
+ }
+}, 1000);
+
+// ==================== 3. โภชนาการ ====================
 $("nutriDate").value = todayISO();
 function getDayNutri(date){ if(!nutriLogs[date]) nutriLogs[date] = { meals: [], water: 0 }; return nutriLogs[date]; }
 function saveNutri(){ localStorage.setItem(getUserKey("nutri_logs"), JSON.stringify(nutriLogs)); }
 function renderNutrition(){
- const date = $("nutriDate").value || todayISO();
- const dayData = getDayNutri(date);
-
- $("calTargetDisp").textContent = nutriGoals.cal;
- $("proTargetDisp").textContent = nutriGoals.pro;
- $("waterTargetDisp").textContent = nutriGoals.water;
- $("goalCalInput").value = nutriGoals.cal;
- $("goalProInput").value = nutriGoals.pro;
- $("goalWaterInput").value = nutriGoals.water;
+ const date = $("nutriDate").value || todayISO(), dayData = getDayNutri(date);
+ $("calTargetDisp").textContent = nutriGoals.cal; $("proTargetDisp").textContent = nutriGoals.pro; $("waterTargetDisp").textContent = nutriGoals.water;
+ $("goalCalInput").value = nutriGoals.cal; $("goalProInput").value = nutriGoals.pro; $("goalWaterInput").value = nutriGoals.water;
 
  const totalCal = dayData.meals.reduce((s, m) => s + Number(m.cal||0), 0);
  const totalPro = dayData.meals.reduce((s, m) => s + Number(m.pro||0), 0);
@@ -1129,117 +1226,72 @@ function renderNutrition(){
  const proPct = Math.round(totalPro / Math.max(1, nutriGoals.pro) * 100);
  const waterPct = Math.round(totalWater / Math.max(1, nutriGoals.water) * 100);
 
- $("calPct").textContent = calPct + "%";
- $("calBar").style.width = Math.min(100, calPct) + "%";
+ $("calPct").textContent = calPct + "%"; $("calBar").style.width = Math.min(100, calPct) + "%";
  $("calBar").style.background = calPct > 105 ? "var(--red)" : "#27966b";
- $("proPct").textContent = proPct + "%";
- $("proBar").style.width = Math.min(100, proPct) + "%";
- $("waterPct").textContent = waterPct + "%";
- $("waterBar").style.width = Math.min(100, waterPct) + "%";
+ $("proPct").textContent = proPct + "%"; $("proBar").style.width = Math.min(100, proPct) + "%";
+ $("waterPct").textContent = waterPct + "%"; $("waterBar").style.width = Math.min(100, waterPct) + "%";
 
- if(dayData.meals.length === 0){
-  $("mealList").innerHTML = `<p class="muted" style="text-align:center;padding:12px 0">ยังไม่มีรายการอาหารในวันที่เลือก</p>`;
- } else {
-  $("mealList").innerHTML = dayData.meals.map((m, idx) => `
-   <div class="meal-item">
-    <div>
-     <div><span class="meal-tag">${escapeHtml(m.type)}</span><strong>${escapeHtml(m.name)}</strong></div>
-     <div class="muted" style="margin-top:3px">${m.cal} kcal · โปรตีน ${m.pro} กรัม</div>
-    </div>
-    <button type="button" class="danger" data-del-meal="${idx}">ลบ</button>
-   </div>
-  `).join("");
-  $("mealList").querySelectorAll("[data-del-meal]").forEach(btn => {
-   btn.onclick = () => { dayData.meals.splice(Number(btn.dataset.delMeal), 1); saveNutri(); renderNutrition(); };
-  });
- }
+ $("mealList").innerHTML = dayData.meals.length === 0
+  ? `<p class="muted" style="text-align:center;padding:12px 0">ยังไม่มีรายการอาหารในวันที่เลือก</p>`
+  : dayData.meals.map((m, idx) => `<div class="meal-item"><div><div><span class="meal-tag">${escapeHtml(m.type)}</span><strong>${escapeHtml(m.name)}</strong></div><div class="muted" style="margin-top:3px">${m.cal} kcal · โปรตีน ${m.pro} กรัม</div></div><button type="button" class="danger" data-del-meal="${idx}">ลบ</button></div>`).join("");
+ $("mealList").querySelectorAll("[data-del-meal]").forEach(btn => {
+  btn.onclick = () => { dayData.meals.splice(Number(btn.dataset.delMeal), 1); saveNutri(); renderNutrition(); };
+ });
 }
 $("nutriDate").addEventListener("change", renderNutrition);
 $("mealForm").addEventListener("submit", e => {
  e.preventDefault();
- const date = $("nutriDate").value || todayISO();
- const dayData = getDayNutri(date);
+ const date = $("nutriDate").value || todayISO(), dayData = getDayNutri(date);
  dayData.meals.push({ type: $("mealType").value, name: $("mealName").value.trim(), cal: Number($("mealCal").value), pro: Number($("mealPro").value) });
  saveNutri(); $("mealName").value = ""; $("mealCal").value = ""; $("mealPro").value = ""; renderNutrition();
 });
 $("quickFoods").querySelectorAll("button").forEach(btn => {
  btn.onclick = () => {
-  const date = $("nutriDate").value || todayISO();
-  const dayData = getDayNutri(date);
+  const date = $("nutriDate").value || todayISO(), dayData = getDayNutri(date);
   dayData.meals.push({ type: $("mealType").value, name: btn.dataset.name, cal: Number(btn.dataset.cal), pro: Number(btn.dataset.pro) });
   saveNutri(); renderNutrition();
  };
 });
 document.querySelectorAll("[data-water]").forEach(btn => {
- btn.onclick = () => {
-  const date = $("nutriDate").value || todayISO();
-  const dayData = getDayNutri(date);
-  dayData.water = (dayData.water || 0) + Number(btn.dataset.water);
-  saveNutri(); renderNutrition();
- };
+ btn.onclick = () => { const date = $("nutriDate").value || todayISO(), dayData = getDayNutri(date); dayData.water = (dayData.water || 0) + Number(btn.dataset.water); saveNutri(); renderNutrition(); };
 });
-$("resetWater").onclick = () => {
- const date = $("nutriDate").value || todayISO();
- getDayNutri(date).water = 0; saveNutri(); renderNutrition();
-};
+$("resetWater").onclick = () => { const date = $("nutriDate").value || todayISO(); getDayNutri(date).water = 0; saveNutri(); renderNutrition(); };
 $("nutriGoalForm").addEventListener("submit", e => {
  e.preventDefault();
  nutriGoals = { cal: Number($("goalCalInput").value) || 1850, pro: Number($("goalProInput").value) || 130, water: Number($("goalWaterInput").value) || 2500 };
- localStorage.setItem(getUserKey("nutri_goals"), JSON.stringify(nutriGoals));
- renderNutrition(); alert("บันทึกเป้าหมายโภชนาการเรียบร้อย");
+ localStorage.setItem(getUserKey("nutri_goals"), JSON.stringify(nutriGoals)); renderNutrition(); alert("บันทึกเป้าหมายโภชนาการเรียบร้อย");
 });
 
-// ==================== 3. น้ำหนัก ====================
-function latestWeight(){
- const u = getActiveUser();
- const startW = u ? Number(u.startWeight) : 100;
- return records.length ? records[records.length-1].weight : startW;
-}
+// ==================== 4. น้ำหนัก ====================
+function latestWeight(){ const u = getActiveUser(); const startW = u ? Number(u.startWeight) : 100; return records.length ? records[records.length-1].weight : startW; }
 function renderWeights(){
- const u = getActiveUser();
- const startW = u ? Number(u.startWeight) : 100;
- const goalW = u ? Number(u.goalWeight) : 75;
- const w = latestWeight();
-
- const totalDiff = Math.abs(startW - goalW);
- const doneDiff = goalW < startW ? (startW - w) : (w - startW);
+ const u = getActiveUser(), startW = u ? Number(u.startWeight) : 100, goalW = u ? Number(u.goalWeight) : 75, w = latestWeight();
+ const totalDiff = Math.abs(startW - goalW), doneDiff = goalW < startW ? (startW - w) : (w - startW);
  const pct = totalDiff > 0 ? Math.max(0, Math.min(100, (doneDiff / totalDiff) * 100)) : 100;
  const remain = goalW < startW ? Math.max(0, w - goalW) : Math.max(0, goalW - w);
-
  $("headerWeight").textContent = w.toFixed(1);
  $("remainingLabel").textContent = goalW <= startW ? "ต้องลดอีก" : "ต้องเพิ่มอีก";
  $("remaining").textContent = remain.toFixed(1);
  $("weightGoalLabel").textContent = `ความคืบหน้าสู่ ${goalW} กก.`;
- $("weightPercent").textContent = Math.round(pct) + "%";
- $("weightBar").style.width = pct + "%";
+ $("weightPercent").textContent = Math.round(pct) + "%"; $("weightBar").style.width = pct + "%";
  $("weightSummary").textContent = `เริ่มต้น ${startW} กก. · ล่าสุด ${w.toFixed(1)} กก. · เหลืออีก ${remain.toFixed(1)} กก.`;
  $("history").innerHTML = records.length ? `<table><thead><tr><th>วันที่</th><th>น้ำหนัก</th></tr></thead><tbody>${[...records].reverse().map(r=>`<tr><td>${r.date}</td><td>${Number(r.weight).toFixed(1)} กก.</td></tr>`).join("")}</tbody></table>` : '<p class="muted">ยังไม่มีประวัติการบันทึก</p>';
 }
 $("weightDate").value = todayISO();
 $("weightForm").addEventListener("submit", e => {
- e.preventDefault();
- let w = Number($("weightInput").value), d = $("weightDate").value;
+ e.preventDefault(); let w = Number($("weightInput").value), d = $("weightDate").value;
  if(w<30 || w>300 || !d) return;
  records.push({weight:w, date:d}); records.sort((a,b)=>a.date.localeCompare(b.date));
- localStorage.setItem(getUserKey("weights"), JSON.stringify(records));
- $("weightInput").value = ""; renderWeights();
+ localStorage.setItem(getUserKey("weights"), JSON.stringify(records)); $("weightInput").value = ""; renderWeights();
 });
-$("clearHistory").onclick = () => {
- if(confirm("ต้องการล้างประวัติน้ำหนักทั้งหมดของบัญชีนี้หรือไม่?")){
-  records = []; localStorage.removeItem(getUserKey("weights")); renderWeights();
- }
-};
+$("clearHistory").onclick = () => { if(confirm("ต้องการล้างประวัติน้ำหนักทั้งหมดของบัญชีนี้หรือไม่?")){ records = []; localStorage.removeItem(getUserKey("weights")); renderWeights(); } };
 
-// ==================== 4. ปฏิทิน & สรุปรายปี ====================
+// ==================== 5. ปฏิทิน & สรุปรายปี ====================
 const monthNames=["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
 const statusLabels={done:"ฝึกสำเร็จ",partial:"ฝึกบางส่วน",walk:"เดิน/กิจกรรมเบา",rest:"พักฟื้น",skip:"ไม่ได้ฝึก"};
 const dayKeysByIndex=["sun","mon","tue","wed","thu","fri","sat"];
 
-function datePlan(date){
- const d=new Date(date+"T12:00:00");
- const p=plans[dayKeysByIndex[d.getDay()]];
- return p ? `${p.dayName} · ${p.label}` : "วันพัก · ฟื้นฟูร่างกาย";
-}
+function datePlan(date){ const d=new Date(date+"T12:00:00"); const p=plans[dayKeysByIndex[d.getDay()]]; return p ? `${p.dayName} · ${p.label}` : "วันพัก · ฟื้นฟูร่างกาย"; }
 function saveActivity(){localStorage.setItem(getUserKey("activity"),JSON.stringify(activity))}
 function renderCalendar(){
  const [yy,mm]=shownMonth.split("-").map(Number),first=new Date(yy,mm-1,1),days=new Date(yy,mm,0).getDate();
@@ -1255,22 +1307,21 @@ function renderCalendar(){
  renderSelectedDate();
 }
 function renderSelectedDate(){
- const rec=activity[selectedDate]||{};
- const nLog=nutriLogs[selectedDate];
+ const rec=activity[selectedDate]||{}, nLog=nutriLogs[selectedDate];
  const calSum=nLog ? Math.round(nLog.meals.reduce((s,m)=>s+Number(m.cal||0),0)) : 0;
  const proSum=nLog ? Math.round(nLog.meals.reduce((s,m)=>s+Number(m.pro||0),0)) : 0;
- const nutriBadge = (calSum > 0 || proSum > 0) ? ` · โภชนาการ: ${calSum} kcal / โปรตีน ${proSum}g` : "";
+ const dayIf = ifLogs.filter(x => x.date === selectedDate);
+ const maxIf = dayIf.length ? Math.max(...dayIf.map(x => Number(x.hours||0))) : 0;
+ const extraInfo = [
+  (calSum>0 || proSum>0) ? `โภชนาการ: ${calSum} kcal / โปรตีน ${proSum}g` : "",
+  maxIf>0 ? `IF: ${maxIf} ชม.` : ""
+ ].filter(Boolean).join(" · ");
 
  $("selectedDateTitle").textContent=new Date(selectedDate+"T12:00:00").toLocaleDateString("th-TH",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
- $("selectedDatePlan").innerHTML=`<span class="badge">${escapeHtml(datePlan(selectedDate))}</span><p class="muted">สถานะ: ${statusLabels[rec.status]||"ยังไม่บันทึก"}${nutriBadge}</p>`;
- $("dayNote").value=rec.note||"";
- $("dayStatus").value=rec.status||"done";
- $("saveFeedback").textContent="";
+ $("selectedDatePlan").innerHTML=`<span class="badge">${escapeHtml(datePlan(selectedDate))}</span><p class="muted">สถานะ: ${statusLabels[rec.status]||"ยังไม่บันทึก"}${extraInfo ? " · " + extraInfo : ""}</p>`;
+ $("dayNote").value=rec.note||""; $("dayStatus").value=rec.status||"done"; $("saveFeedback").textContent="";
 }
-$("saveDay").onclick=()=>{
- activity[selectedDate]={status:$("dayStatus").value,note:$("dayNote").value.trim()};
- saveActivity();renderCalendar();renderDashboard();$("saveFeedback").textContent="บันทึกข้อมูลวันที่ "+selectedDate+" แล้ว";
-};
+$("saveDay").onclick=()=>{ activity[selectedDate]={status:$("dayStatus").value,note:$("dayNote").value.trim()}; saveActivity();renderCalendar();renderDashboard();$("saveFeedback").textContent="บันทึกข้อมูลวันที่ "+selectedDate+" แล้ว"; };
 $("calendarMonth").addEventListener("change",()=>{shownMonth=$("calendarMonth").value||todayISO().slice(0,7);selectedDate=shownMonth+"-01";renderCalendar()});
 $("prevMonth").onclick=()=>moveMonth(-1);$("nextMonth").onclick=()=>moveMonth(1);
 $("todayMonth").onclick=()=>{shownMonth=todayISO().slice(0,7);selectedDate=todayISO();renderCalendar()};
@@ -1306,7 +1357,7 @@ $("measureForm").onsubmit=e=>{
 
 $("exportData").onclick=()=>{
  const u = getActiveUser();
- const data={version:6,userProfile:u,weights:records,activity,measurements:measures,checked,customPlans:plans,nutriGoals,nutriLogs};
+ const data={version:7,userProfile:u,weights:records,activity,measurements:measures,checked,customPlans:plans,nutriGoals,nutriLogs,ifState,ifLogs};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download=`fitness-${u?u.name:"user"}-${todayISO()}.json`;a.click();URL.revokeObjectURL(url);
@@ -1323,9 +1374,11 @@ $("importData").onchange=async e=>{
   if(data.customPlans){plans=data.customPlans;savePlans();}
   if(data.nutriGoals){nutriGoals=data.nutriGoals;localStorage.setItem(getUserKey("nutri_goals"),JSON.stringify(nutriGoals));}
   if(data.nutriLogs){nutriLogs={...nutriLogs,...data.nutriLogs};saveNutri();}
+  if(data.ifState){ifState=data.ifState;saveIFState();}
+  if(data.ifLogs){ifLogs=[...ifLogs,...data.ifLogs];saveIFLogs();}
   localStorage.setItem(getUserKey("weights"),JSON.stringify(records));
   saveActivity(); localStorage.setItem(getUserKey("measures"),JSON.stringify(measures)); localStorage.setItem(getUserKey("checked"),JSON.stringify(checked));
-  renderDay();renderWeights();renderNutrition();renderCalendar();renderDashboard();
+  renderDay();renderWeights();renderNutrition();renderIF();renderCalendar();renderDashboard();
   alert("นำเข้าข้อมูลเรียบร้อย");
  }catch(err){alert("ไฟล์ไม่ถูกต้องหรืออ่านไม่ได้")}
  e.target.value="";
@@ -1334,5 +1387,10 @@ $("importData").onchange=async e=>{
 if(activeUserId && getActiveUser()){ loginSuccess(activeUserId); } else { showAuthScreen(); }
 </script>
 </body></html>
-/script>
-</body></html>
+"""
+
+with open("index.html", "w", encoding="utf-8") as f:
+    f.write(html_content)
+
+print("Saved index.html successfully")
+
