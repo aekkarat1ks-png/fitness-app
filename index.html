@@ -11,7 +11,7 @@
 <link id="manifestLink" rel="manifest" href="">
 <link id="appleIconLink" rel="apple-touch-icon" href="">
 <link id="favIconLink" rel="icon" type="image/png" href="">
-<title>Fitness & Nutrition App (Multi-User + PWA + IF)</title>
+<title>Fitness & Nutrition App (Multi-User + PWA + IF + AI Coach)</title>
 <style>
 :root{--bg:#f3f6f5;--card:#fff;--ink:#182b30;--muted:#687b7e;--brand:#176b55;--brand2:#dff3e9;--line:#e2eae7;--warn:#fff3dc;--red:#a33b32;--blue:#1d5c7a;--blue2:#e3f1f8;--purple:#5b3b8c;--purple2:#f1ecfa}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
@@ -185,7 +185,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
    <button type="button" class="install-btn" id="btnInstallAuth">📲 ติดตั้งแอปลงเครื่อง</button>
   </div>
   <div class="auth-header">
-   <div class="logo">💪🥗⏱️</div>
+   <div class="logo"><img id="authCoverIcon" src="" alt="App Cover Icon" style="width:76px;height:76px;border-radius:18px;object-fit:cover;box-shadow:0 8px 20px rgba(0,0,0,0.18)"></div>
    <h1>Personal Fitness & IF</h1>
    <p>แยกข้อมูลตารางฝึก IF โภชนาการ และน้ำหนัก ใคร User มัน</p>
   </div>
@@ -269,6 +269,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
 <main>
  <nav class="tabs card" aria-label="เมนูหลัก">
   <button class="active" data-tab="workout">ตารางฝึก (7 วัน)</button>
+  <button data-tab="ai_coach">คลังท่า & AI โค้ช</button>
   <button data-tab="if_timer">จับเวลา IF</button>
   <button data-tab="nutrition">โภชนาการ</button>
   <button data-tab="calendar">ปฏิทิน</button>
@@ -280,9 +281,33 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
  <!-- ==================== 1. ตารางฝึก 7 วัน ==================== -->
  <section id="workout" class="page">
   <div class="card">
-   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
     <h2 style="margin:0">ตารางประจำสัปดาห์</h2>
-    <button class="secondary" id="toggleEditMode">✏️ แก้ไขท่า / จำนวนเซ็ต</button>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+     <button class="secondary" id="btnJumpTodayWorkout" style="padding:7px 11px;font-size:12.5px">📍 วันนี้</button>
+     <button class="secondary" id="toggleEditMode">✏️ แก้ไขท่า / จำนวนเซ็ต</button>
+    </div>
+   </div>
+   <div id="todayLiveSessionBar" style="background:#f2f8f5;border:1px solid #cce3d8;border-radius:14px;padding:12px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+      <span class="badge" id="todaySessionBadge">พร้อมออกกำลังกายวันนี้</span>
+      <span class="muted" id="todayDateLabel" style="font-weight:650"></span>
+     </div>
+     <div class="muted" id="todaySessionDetail" style="margin-top:4px;font-size:12.5px"></div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">
+     <button type="button" class="primary" id="btnToggleTodaySession" style="padding:8px 12px;font-size:12.5px">▶️ เริ่มออกกำลังกายวันนี้</button>
+     <button type="button" class="icon-btn" id="btnRestTimer60">⏱️ พัก 60วิ</button>
+     <button type="button" class="icon-btn" id="btnRestTimer90">⏱️ พัก 90วิ</button>
+    </div>
+   </div>
+   <div id="restTimerBanner" class="hidden" style="background:#182f36;color:#fff;border-radius:13px;padding:11px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px">
+    <div>
+     <small style="color:#a9d8c5;display:block;font-size:11px">ตัวจับเวลาพักระหว่างเซต (Rest Timer)</small>
+     <strong id="restTimerCountdown" style="font-size:20px;font-variant-numeric:tabular-nums">01:00</strong>
+    </div>
+    <button type="button" class="secondary" id="btnStopRestTimer" style="padding:6px 11px;font-size:12px">หยุดพัก</button>
    </div>
    
    <div class="day-tabs" id="dayTabs">
@@ -325,6 +350,70 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
     <button class="secondary" id="resetDay">รีเซ็ตเช็กลิสต์วันนี้</button>
     <button class="secondary hidden" id="resetDefaultPlans" style="color:var(--red)">คืนค่าตารางเริ่มต้นทั้งหมด</button>
    </div>
+  </div>
+ </section>
+
+ <!-- ==================== 1B. คลังท่าในเครื่อง & Gemini AI โค้ช ==================== -->
+ <section id="ai_coach" class="page hidden">
+  <div class="card">
+   <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+    <div>
+     <h2 style="margin:0">🤖 คลังท่าสำรอง & Gemini AI โค้ช</h2>
+     <p class="muted" style="margin:4px 0 0">แยก API Key และคลังท่าส่วนตัวตามบัญชี User ที่ล็อกอินอยู่</p>
+    </div>
+    <span class="badge" id="aiNetBadge">ตรวจสอบเครือข่าย...</span>
+   </div>
+
+   <div class="form-group">
+    <label>Gemini API Key ของบัญชีนี้ (เก็บในเครื่องเฉพาะ User นี้)</label>
+    <div class="row stack">
+     <input type="password" id="aiUserApiKeyInput" placeholder="วาง Gemini API Key (AIza...)" autocomplete="off">
+     <button type="button" class="secondary" id="btnToggleAiKey" style="flex:0 0 auto">แสดง/ซ่อน</button>
+     <button type="button" class="primary" id="btnSaveAiKey" style="flex:0 0 auto">บันทึก Key</button>
+     <button type="button" class="danger" id="btnClearAiKey" style="flex:0 0 auto">ลบ Key</button>
+    </div>
+    <p class="muted" id="aiKeyFeedback" style="margin:6px 0 0"></p>
+   </div>
+
+   <hr style="border:0;border-top:1px solid var(--line);margin:14px 0">
+
+   <div class="row stack" style="margin-bottom:10px">
+    <div><label class="muted" style="font-size:12px">เป้าหมายการฝึก</label><input type="text" id="aiGoalInput" placeholder="เช่น ลดไขมัน รักษามวลกล้ามเนื้อ"></div>
+    <div>
+     <label class="muted" style="font-size:12px">ระดับความฟิต</label>
+     <select id="aiLevelInput">
+      <option value="เริ่มต้น">เริ่มต้น</option>
+      <option value="ปานกลาง" selected>ปานกลาง</option>
+      <option value="ต่อเนื่อง/จริงจัง">ต่อเนื่อง/จริงจัง</option>
+     </select>
+    </div>
+    <div><label class="muted" style="font-size:12px">อุปกรณ์ / ข้อจำกัด</label><input type="text" id="aiEquipInput" placeholder="เช่น ดัมเบล, บอดี้เวท, เลี่ยงท่ากดหลังล่าง"></div>
+   </div>
+
+   <div class="row stack">
+    <button type="button" class="primary" id="btnAskGemini">✨ วิเคราะห์โปรไฟล์และแนะนำท่าเพิ่ม</button>
+    <span class="muted" id="aiStatusText" style="align-self:center"></span>
+   </div>
+
+   <div id="aiSuggestionResult" style="margin-top:12px"></div>
+  </div>
+
+  <div class="card">
+   <h2>คลังท่าในเครื่อง & ท่าที่เพิ่มไว้ (ออฟไลน์ได้ทันที)</h2>
+   <p class="muted">เลือกวันในตารางฝึก 7 วันได้ เพื่อกด "+ ส่งเข้าตาราง" ได้เลย</p>
+   <div class="row stack" style="margin-bottom:12px">
+    <input type="text" id="aiBankSearch" placeholder="ค้นหาชื่อท่า หมวดหมู่ หรืออุปกรณ์...">
+    <select id="aiBankTargetDay" style="max-width:200px">
+     <option value="mon">เพิ่มเข้า: วันจันทร์</option>
+     <option value="tue">เพิ่มเข้า: วันอังคาร</option>
+     <option value="wed">เพิ่มเข้า: วันพุธ</option>
+     <option value="thu">เพิ่มเข้า: วันพฤหัสบดี</option>
+     <option value="fri">เพิ่มเข้า: วันศุกร์</option>
+     <option value="sat">เพิ่มเข้า: วันเสาร์</option>
+     <option value="sun">เพิ่มเข้า: วันอาทิตย์</option>
+    </select>
+   </div>
+   <div id="aiExerciseBankList"></div>
   </div>
  </section>
 
@@ -624,25 +713,12 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
 // ==================== PWA Setup ====================
 (function setupPWA(){
  try {
-  const canvas = document.createElement("canvas");
-  canvas.width = 512; canvas.height = 512;
-  const ctx = canvas.getContext("2d");
-  ctx.fillStyle = "#142b32";
-  ctx.fillRect(0, 0, 512, 512);
-  ctx.fillStyle = "#176b55";
-  ctx.beginPath(); ctx.arc(256, 256, 195, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 150px sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("💪", 256, 235);
-  ctx.font = "bold 54px sans-serif";
-  ctx.fillStyle = "#dff3e9";
-  ctx.fillText("FIT & DIET", 256, 375);
-
-  const iconUrl = canvas.toDataURL("image/png");
+  const iconUrl = "data:image/png;base64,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";
+  const icon192Url = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMAAAADACAYAAABS3GwHAAAFBklEQVR4nO3cO5LjVBiGYdrVa2hqoq5iE0BGwJ5ICEnYEwEZsAlyNuEmQYPL44suRzqX73miqZluW7L+V8fqHvnl7dP7x1cQ6lR7A6AmARBNAER7rb0Bz5xOGu3d+XyuvQl3NRWAYR/TrePaShTVAzD0mS6Pe80YqgVg8JlMs1AjhMMDMPjcUyOEwwIw+Mx1ZAi7B2DwWeuIEHadTsNPCXvO0S4rgMGntL1Wg+KTavjZU+n5Kvpohp8jlJyzYo9k+DlSqXkr8iiGnxpKzN3mRzD81LR1/jZ9t+GnBVvmcPV3Gn5asnYeV32X4adFa+Zy8XcYflq2dD5NM9EWBeDsTw+WzOnsrzT89GTuvJpqos0KwNmfHs2ZW5NNtKcBOPvTs2fza7qJ9jAAZ39G8GiOTTjR7gbg7M9I7s2zKSeaAIh2MwBvfxjRrbk26UQTANEEQDQBEO2LAFwAM7Lr+TbtRBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANEEQDQBEE0ARBMA0QRANAEQTQBEEwDRBEA0ARBNAEQTANFea29AbT/++vfDf//tp28O2pL9JOzjWi9vn94/Lv8i5XOBng3FtR6HJGEf1zifz5//HBfA0qG41sOQJOzjFpcBjD3tV7YORqnH2FPCPpYUFQBciwmg5Fmt1TNkwj6WFhMA3BIRwB5ns9bOkAn7uIeIAOAeARBNAEQTANEEQDQBEE0ARBMA0QRAtCZviHEDR796O3ZNBTD3V+/T17X2Yibr9dg1EcDa/3PS2ouZqPdjV/0awA0c/Rrh2FUPAGqqGoAbOPo1yrFr4hpgBH/+9cfhz/ndt98f/pyjqbYCjHQDR43hr/m8Ix071wAb1RrCVp6/dwLYoJXha2U7eiSAlX754Z/am0ABAiCaAIgmAKIJgGgCIJoAiCYAogmAaAIgmgCIJgCiCWCln3//uvYmUIAANmjlhpRWtqNHAtio9vDVfv7eVQtgj4/DqPURG7WGsNbzjnTs3BNciDNxn6q+BSpZfe0PWEozyrFzDUC06gGUqN/Zv44Rjl0T1wDTi7D0ozFqv3j0f+yaCGAy98Vs5cXjf70eu6YCmLT2IjFfb8eu+jUA1CQAogmAaAIgmgCIJgCiCYBoAiCaAIgmAKJFBDDSHUz3JOzjHiICgHtiAhjlDqZHEvaxtJgA4JaoAEa4g+mZhH0s6eXt0/vH5V+cThlN9HoH0xIJ+7jG+Xz+/OfYACa93cG0RsI+LiEAol0GYNqJJgCiCYBoAiCaAIgmAKIJgGgCIJoAiCYAogmAaAIgmgCIJgCiCYBoAiCaAIgmAKIJgGgCIJoAiCYAon0RwOVHRsBorufbCkA0ARBNAEQTANFuBuBCmBHdmmsrANEEQLS7AXgbxEjuzbMVgGgPA7AKMIJHc2wFINrTAKwC9OzZ/FoBiDYrAKsAPZozt1YAos0OwCpAT+bO66IVQAT0YMmcegtEtMUBWAVo2dL5XLUCiIAWrZnL1W+BREBL1s7jpmsAEdCCLXO4+SJYBNS0df6K/BRIBNRQYu6K/RhUBByp1LwV/T2ACDhCyTkr/oswEbCn0vP1WvTR/jNt5OnkF82UsdeJddcJtRpQwp5ztMsKcMlqwFpHnEB3D2AiBOY68p3DYQFMhMA9Nd4yHx7ARAhMal4rVgtgcrnzYsjRyg9Iqgdw6ean94qie60M+y1NBXBLyy8e/XN6JZoAiPYvDu901kbmuJgAAAAASUVORK5CYII=";
   document.getElementById("appleIconLink").href = iconUrl;
-  document.getElementById("favIconLink").href = iconUrl;
+  document.getElementById("favIconLink").href = icon192Url;
+  const coverImg = document.getElementById("authCoverIcon");
+  if (coverImg) coverImg.src = iconUrl;
 
   const isHttp = location.protocol.startsWith("http");
   const startUrl = isHttp ? location.href : "./";
@@ -656,6 +732,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
    theme_color: "#142b32",
    orientation: "portrait",
    icons: [
+    { src: icon192Url, sizes: "192x192", type: "image/png", purpose: "any" },
     { src: iconUrl, sizes: "512x512", type: "image/png", purpose: "any maskable" }
    ]
   };
@@ -664,7 +741,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
 
   if("serviceWorker" in navigator && isHttp){
    const swCode = `
-    const CACHE_NAME = 'fit-if-pwa-v2';
+    const CACHE_NAME = 'fit-if-pwa-v3';
     self.addEventListener('install', e => {
      e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(['./'])));
      self.skipWaiting();
@@ -673,6 +750,7 @@ textarea{font:inherit;border:1px solid #ccd9d4;border-radius:10px;padding:10px;w
      e.waitUntil(self.clients.claim());
     });
     self.addEventListener('fetch', e => {
+     if(e.request.url.includes('generativelanguage.googleapis.com')) return;
      e.respondWith(
       fetch(e.request).then(res => {
        const copy = res.clone();
@@ -762,7 +840,17 @@ const defaultPlans={
 };
 
 const $=id=>document.getElementById(id);
-const todayISO=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const todayISO=()=>{
+ const d=new Date();
+ const y=d.getFullYear();
+ const m=String(d.getMonth()+1).padStart(2,"0");
+ const day=String(d.getDate()).padStart(2,"0");
+ return `${y}-${m}-${day}`;
+};
+const getTodayDayKey=()=>{
+ const map=["sun","mon","tue","wed","thu","fri","sat"];
+ return map[new Date().getDay()];
+};
 function escapeHtml(str){ return String(str||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function escapeAttr(str){ return String(str||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
@@ -819,10 +907,16 @@ function loadUserData(){
  ifState = JSON.parse(localStorage.getItem(getUserKey("if_state")) || '{"mode":"16/8","startTime":null}');
  ifLogs = JSON.parse(localStorage.getItem(getUserKey("if_logs")) || "[]");
 
- currentDay = "mon";
+ currentDay = getTodayDayKey();
  isEditMode = false;
  selectedDate = todayISO();
  shownMonth = todayISO().slice(0,7);
+ activeWorkoutSession = {
+  date: todayISO(),
+  dayKey: getTodayDayKey(),
+  active: (checked[getTodayDayKey()] || []).length > 0,
+  startedAt: (checked[getTodayDayKey()] || []).length > 0 ? new Date().toISOString() : null
+ };
 
  $("currentUserName").textContent = u.name;
  $("backupUserName").textContent = u.name;
@@ -839,7 +933,7 @@ function loadUserData(){
  document.querySelectorAll(".page").forEach((x,i)=>x.classList.toggle("hidden", i!==0));
  document.querySelectorAll("[data-day]").forEach((x,i)=>x.classList.toggle("active", i===0));
 
- renderDay(); renderWeights(); renderNutrition(); renderIF(); renderCalendar(); renderDashboard();
+ renderDay(); renderAICoach(); renderWeights(); renderNutrition(); renderIF(); renderCalendar(); renderDashboard();
 }
 
 function showAuthScreen(){
@@ -947,7 +1041,7 @@ $("profileForm").addEventListener("submit", e => {
 $("btnDeleteUser").onclick = () => {
  const u = getActiveUser(); if(!u) return;
  if(confirm(`ยืนยันการลบบัญชี "${u.name}" และข้อมูลทั้งหมดของบัญชีนี้ถาวรหรือไม่?`)){
-  ["checked","weights","activity","measures","custom_plans","nutri_goals","nutri_logs","if_state","if_logs"].forEach(k => localStorage.removeItem(`fit_${u.id}_${k}`));
+  ["checked","weights","activity","measures","custom_plans","nutri_goals","nutri_logs","if_state","if_logs","gemini_api_key","ai_custom_exercises","ai_profile"].forEach(k => localStorage.removeItem(`fit_${u.id}_${k}`));
   users = users.filter(x => x.id !== u.id); saveUsersList();
   activeUserId = null; localStorage.removeItem("fit_active_user_id"); showAuthScreen();
  }
@@ -974,7 +1068,16 @@ function renderDay(){
   $("exerciseList").querySelectorAll("input[type='checkbox']").forEach(el=>el.addEventListener("change",()=>{
    let arr = checked[currentDay] || [];
    checked[currentDay] = el.checked ? [...arr, el.dataset.ex] : arr.filter(v=>v!==el.dataset.ex);
-   localStorage.setItem(getUserKey("checked"), JSON.stringify(checked)); renderDay();
+   localStorage.setItem(getUserKey("checked"), JSON.stringify(checked));
+   if(currentDay === getTodayDayKey()){
+    if(el.checked){
+     activeWorkoutSession.active = true;
+     if(!activeWorkoutSession.startedAt) activeWorkoutSession.startedAt = new Date().toISOString();
+     startRestTimer(60);
+    }
+    syncTodayWorkoutStatus(true);
+   }
+   renderDay();
   }));
   const validDone = done.filter(id => p.items.some(item => item.id === id));
   const n = validDone.length, total = p.items.length, pct = total ? Math.round(n/total*100) : 0;
@@ -1013,8 +1116,108 @@ function renderDay(){
    box.querySelector(".btn-down").onclick = ()=>{ if(idx<plans[currentDay].items.length-1){ const a=plans[currentDay].items; [a[idx+1],a[idx]]=[a[idx],a[idx+1]]; savePlans(); renderDay(); } };
   });
  }
+ renderTodaySessionBanner();
 }
 $("editFocusInput").addEventListener("input", e=>{ plans[currentDay].label = e.target.value; savePlans(); });
+
+let activeWorkoutSession = {
+ date: todayISO(),
+ dayKey: getTodayDayKey(),
+ active: false,
+ startedAt: null
+};
+let restTimerRemainingSec = 0;
+let restTimerInterval = null;
+
+function formatMinSec(sec){
+ const s = Math.max(0, Math.floor(sec));
+ return `${String(Math.floor(s/60)).padStart(2,"0")}:${String(s%60).padStart(2,"0")}`;
+}
+function stopRestTimer(){
+ if(restTimerInterval){ clearInterval(restTimerInterval); restTimerInterval = null; }
+ restTimerRemainingSec = 0;
+ const banner = $("restTimerBanner");
+ if(banner) banner.classList.add("hidden");
+}
+function startRestTimer(seconds){
+ stopRestTimer();
+ restTimerRemainingSec = seconds;
+ const banner = $("restTimerBanner");
+ if(banner) banner.classList.remove("hidden");
+ if($("restTimerCountdown")) $("restTimerCountdown").textContent = formatMinSec(restTimerRemainingSec);
+ restTimerInterval = setInterval(() => {
+  restTimerRemainingSec -= 1;
+  if($("restTimerCountdown")) $("restTimerCountdown").textContent = formatMinSec(restTimerRemainingSec);
+  if(restTimerRemainingSec <= 0){
+   stopRestTimer();
+  }
+ }, 1000);
+}
+function getTodayWorkoutContext(){
+ const today = todayISO();
+ const todayKey = getTodayDayKey();
+ const tPlan = plans[todayKey] || defaultPlans[todayKey] || { dayName: "", label: "ออกกำลังกาย", items: [] };
+ const tChecks = checked[todayKey] || [];
+ const total = (tPlan.items || []).length;
+ const done = (tPlan.items || []).filter(item => tChecks.includes(item.id)).length;
+ if(activeWorkoutSession.date !== today){
+  activeWorkoutSession = { date: today, dayKey: todayKey, active: false, startedAt: null };
+ }
+ const isExercising = activeWorkoutSession.active || (done > 0 && (total === 0 || done < total));
+ const isCompleted = total > 0 && done >= total;
+ return { today, todayKey, tPlan, total, done, isExercising, isCompleted };
+}
+function syncTodayWorkoutStatus(shouldRefreshCalendar){
+ if(!activeUserId) return;
+ const ctx = getTodayWorkoutContext();
+ if(ctx.isExercising || ctx.isCompleted){
+  activity[ctx.today] = {
+   ...(activity[ctx.today] || {}),
+   status: ctx.isCompleted ? "done" : "partial",
+   note: ctx.isCompleted
+    ? `ฝึกครบแล้ววันนี้ (${ctx.done}/${ctx.total} ท่า · ${ctx.tPlan.label})`
+    : `กำลังออกกำลังกายของวันนี้ (${ctx.done}/${ctx.total} ท่า · ${ctx.tPlan.label})`,
+   updatedAt: new Date().toISOString()
+  };
+  saveActivity();
+  if(shouldRefreshCalendar){
+   if(!$("calendar").classList.contains("hidden")) renderCalendar();
+   if(!$("dashboard").classList.contains("hidden")) renderDashboard();
+  }
+ }
+ renderTodaySessionBanner();
+}
+function renderTodaySessionBanner(){
+ if(!$("todayLiveSessionBar")) return;
+ const ctx = getTodayWorkoutContext();
+ const thDate = new Date(ctx.today + "T12:00:00").toLocaleDateString("th-TH", { weekday:"short", day:"numeric", month:"short", year:"numeric" });
+ $("todayDateLabel").textContent = `วันนี้ ${thDate} (${ctx.tPlan.dayName || ""})`;
+
+ const badge = $("todaySessionBadge");
+ const detail = $("todaySessionDetail");
+ const btnSess = $("btnToggleTodaySession");
+
+ if(ctx.isCompleted){
+  badge.textContent = "✅ ฝึกครบแผนวันนี้แล้ว";
+  badge.className = "badge";
+  detail.textContent = `แผนวันนี้: ${ctx.tPlan.label} · ทำครบ ${ctx.done}/${ctx.total} ท่า`;
+  btnSess.textContent = "เริ่มเซสชันใหม่";
+ } else if(ctx.isExercising){
+  badge.textContent = "🔥 กำลังออกกำลังกายของวันนี้";
+  badge.className = "badge purple";
+  const startStr = activeWorkoutSession.startedAt
+   ? " · เริ่ม " + new Date(activeWorkoutSession.startedAt).toLocaleTimeString("th-TH", { hour:"2-digit", minute:"2-digit" }) + " น."
+   : "";
+  detail.textContent = `กำลังฝึก: ${ctx.tPlan.label} · เสร็จแล้ว ${ctx.done}/${ctx.total} ท่า${startStr}`;
+  btnSess.textContent = "จบเซสชันวันนี้";
+ } else {
+  badge.textContent = "พร้อมออกกำลังกายวันนี้";
+  badge.className = "badge";
+  detail.textContent = `แผนวันนี้: ${ctx.tPlan.label} (${ctx.total} ท่า) · กดเริ่มหรือติ๊กท่าแรกเพื่อบันทึกว่ากำลังฝึกวันนี้`;
+  btnSess.textContent = "▶️ เริ่มออกกำลังกายวันนี้";
+ }
+}
+
 $("editDurationInput").addEventListener("input", e=>{ plans[currentDay].duration = e.target.value; savePlans(); });
 $("toggleEditMode").onclick = ()=>{ isEditMode = !isEditMode; renderDay(); };
 $("btnAddExercise").onclick = ()=>{ plans[currentDay].items.push({ id: currentDay + "_" + Date.now(), name: "ท่าฝึกใหม่", sets: "3 × 10", desc: "ระบุรายละเอียดท่าฝึกหรือน้ำหนักที่ใช้" }); savePlans(); renderDay(); };
@@ -1027,16 +1230,284 @@ $("resetDefaultPlans").onclick = ()=>{
 document.querySelectorAll("[data-day]").forEach(b=>b.addEventListener("click",()=>{
  currentDay = b.dataset.day; document.querySelectorAll("[data-day]").forEach(x=>x.classList.toggle("active",x===b)); renderDay();
 }));
-$("resetDay").onclick=()=>{ checked[currentDay]=[]; localStorage.setItem(getUserKey("checked"),JSON.stringify(checked)); renderDay(); };
+$("resetDay").onclick=()=>{
+ checked[currentDay]=[];
+ localStorage.setItem(getUserKey("checked"),JSON.stringify(checked));
+ if(currentDay === getTodayDayKey()){
+  activeWorkoutSession.active = false;
+  activeWorkoutSession.startedAt = null;
+ }
+ renderDay();
+};
 
 document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{
  document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));
  document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));
+ if(b.dataset.tab==="ai_coach") renderAICoach();
  if(b.dataset.tab==="calendar") renderCalendar();
  if(b.dataset.tab==="dashboard") renderDashboard();
  if(b.dataset.tab==="nutrition") renderNutrition();
  if(b.dataset.tab==="if_timer") renderIF();
 }));
+
+// ==================== 1B. คลังท่าในเครื่อง & Gemini AI โค้ช (ผูกกับ User ปัจจุบัน) ====================
+const GEMINI_COACH_MODEL = "models/gemini-3.5-flash-lite";
+const BUILTIN_COACH_EXERCISES = [
+ { id: "b-sq", name: "Goblet Squat", category: "ขาและก้น", equipment: "ดัมเบล", sets: "3 × 10", desc: "ประคองดัมเบลที่อก รักษาลำตัวตั้งตรงและลงเท่าที่สบาย" },
+ { id: "b-rdl", name: "Dumbbell Romanian Deadlift", category: "ขาและก้น", equipment: "ดัมเบล", sets: "3 × 10", desc: "ดันสะโพกไปด้านหลังเล็กน้อย เน้นต้นขาด้านหลังและก้น" },
+ { id: "b-row", name: "One-Arm Dumbbell Row", category: "หลัง", equipment: "ดัมเบล + ม้านั่ง/เก้าอี้", sets: "3 × 10/ข้าง", desc: "ดึงศอกไปด้านหลัง เกร็งแกนกลางลำตัว ไม่บิดเอว" },
+ { id: "b-ohp", name: "Seated Dumbbell Shoulder Press", category: "ไหล่และแขน", equipment: "ดัมเบล", sets: "3 × 10", desc: "นั่งหลังพิงพนัก ดันดัมเบลขึ้นเหนือศีรษะอย่างควบคุม" },
+ { id: "b-plank", name: "Dead Bug / Forearm Plank", category: "หน้าท้อง", equipment: "บอดี้เวท", sets: "3 × 20–30 วินาที", desc: "เกร็งหน้าท้องสม่ำเสมอ ไม่แอ่นหลังล่าง" },
+ { id: "b-cardio", name: "Brisk Walk / Cycling Interval", category: "คาร์ดิโอ", equipment: "เดิน / จักรยาน", sets: "20 นาที", desc: "สลับจังหวะเร็วและช้าเพื่อช่วยเผาผลาญ" }
+];
+
+function getAiCustomExercises(){
+ if(!activeUserId) return [];
+ return JSON.parse(localStorage.getItem(getUserKey("ai_custom_exercises")) || "[]");
+}
+function saveAiCustomExercises(list){
+ if(!activeUserId) return;
+ localStorage.setItem(getUserKey("ai_custom_exercises"), JSON.stringify(list));
+}
+function getAiProfile(){
+ if(!activeUserId) return { goal: "ลดไขมัน รักษามวลกล้ามเนื้อ", level: "ปานกลาง", equipment: "ดัมเบล, บอดี้เวท" };
+ const u = getActiveUser();
+ const defGoal = u && u.goalWeight > u.startWeight ? "เพิ่มน้ำหนักและมวลกล้ามเนื้อ" : "ลดไขมัน รักษามวลกล้ามเนื้อ";
+ return JSON.parse(localStorage.getItem(getUserKey("ai_profile")) || JSON.stringify({
+  goal: defGoal,
+  level: "ปานกลาง",
+  equipment: "ดัมเบล, บอดี้เวท, เลี่ยงท่ากดหลังล่าง"
+ }));
+}
+function saveAiProfile(){
+ if(!activeUserId) return;
+ localStorage.setItem(getUserKey("ai_profile"), JSON.stringify({
+  goal: $("aiGoalInput").value.trim(),
+  level: $("aiLevelInput").value,
+  equipment: $("aiEquipInput").value.trim()
+ }));
+}
+function getAllCoachExercises(){
+ return [...BUILTIN_COACH_EXERCISES, ...getAiCustomExercises()];
+}
+function updateAiNetworkBadge(){
+ const badge = $("aiNetBadge");
+ if(!badge) return;
+ if(navigator.onLine){
+  badge.textContent = "🟢 ออนไลน์ · พร้อมใช้ AI";
+  badge.className = "badge";
+ } else {
+  badge.textContent = "🟠 ออฟไลน์ · ใช้คลังท่าในเครื่อง";
+  badge.className = "badge purple";
+ }
+}
+function renderAICoach(){
+ if(!activeUserId) return;
+ updateAiNetworkBadge();
+ const savedKey = localStorage.getItem(getUserKey("gemini_api_key")) || "";
+ $("aiUserApiKeyInput").value = savedKey;
+ $("aiKeyFeedback").textContent = savedKey
+  ? "บันทึก API Key ของบัญชีนี้ไว้ในเครื่องแล้ว"
+  : "ยังไม่ได้บันทึก API Key ของบัญชีนี้ (สามารถใช้คลังท่าในเครื่องแบบออฟไลน์ได้ทันที)";
+
+ const prof = getAiProfile();
+ $("aiGoalInput").value = prof.goal || "";
+ $("aiLevelInput").value = prof.level || "ปานกลาง";
+ $("aiEquipInput").value = prof.equipment || "";
+ renderCoachBankList();
+}
+function renderCoachBankList(){
+ const q = ($("aiBankSearch").value || "").trim().toLowerCase();
+ const items = getAllCoachExercises().filter(x =>
+  !q ||
+  x.name.toLowerCase().includes(q) ||
+  x.category.toLowerCase().includes(q) ||
+  x.equipment.toLowerCase().includes(q)
+ );
+ if(!items.length){
+  $("aiExerciseBankList").innerHTML = `<p class="muted" style="text-align:center;padding:12px 0">ไม่พบท่าที่ตรงกับคำค้นหา</p>`;
+  return;
+ }
+ $("aiExerciseBankList").innerHTML = items.map((x, idx) => `
+  <div class="meal-item">
+   <div>
+    <div>
+     <strong>${escapeHtml(x.name)}</strong>
+     <span class="meal-tag">${escapeHtml(x.category)}</span>
+     ${x.fromAI ? '<span class="badge purple" style="padding:2px 8px">AI เพิ่มไว้</span>' : ""}
+    </div>
+    <div class="muted" style="margin-top:3px">${escapeHtml(x.sets)} · อุปกรณ์: ${escapeHtml(x.equipment)}</div>
+    <div class="muted">${escapeHtml(x.desc)}</div>
+   </div>
+   <div style="display:flex;gap:6px;flex-shrink:0">
+    <button type="button" class="primary" style="padding:7px 11px;font-size:12px" data-send-day="${idx}">+ ส่งเข้าตาราง</button>
+    ${x.fromAI ? `<button type="button" class="danger" data-del-ai-ex="${escapeAttr(x.id)}">ลบ</button>` : ""}
+   </div>
+  </div>
+ `).join("");
+
+ $("aiExerciseBankList").querySelectorAll("[data-send-day]").forEach(btn => {
+  btn.onclick = () => {
+   const targetDay = $("aiBankTargetDay").value || currentDay;
+   const ex = items[Number(btn.dataset.sendDay)];
+   if(!ex || !plans[targetDay]) return;
+   plans[targetDay].items.push({
+    id: targetDay + "_ai_" + Date.now() + "_" + Math.random().toString(36).slice(2,5),
+    name: ex.name,
+    sets: ex.sets,
+    desc: ex.desc + (ex.equipment ? ` (${ex.equipment})` : "")
+   });
+   savePlans();
+   if(targetDay === currentDay) renderDay();
+   alert(`เพิ่ม "${ex.name}" เข้าตาราง ${plans[targetDay].dayName} แล้ว`);
+  };
+ });
+
+ $("aiExerciseBankList").querySelectorAll("[data-del-ai-ex]").forEach(btn => {
+  btn.onclick = () => {
+   const filtered = getAiCustomExercises().filter(item => item.id !== btn.dataset.delAiEx);
+   saveAiCustomExercises(filtered);
+   renderCoachBankList();
+  };
+ });
+}
+function parseGeminiJsonFlexible(rawText){
+ const cleaned = String(rawText || "")
+  .replace(/^```json\s*/i, "")
+  .replace(/^```\s*/i, "")
+  .replace(/\s*```$/i, "")
+  .trim();
+ try {
+  return JSON.parse(cleaned);
+ } catch(_){
+  const s = cleaned.indexOf("{"), e = cleaned.lastIndexOf("}");
+  if(s !== -1 && e !== -1 && e > s) return JSON.parse(cleaned.slice(s, e + 1));
+  throw new Error("รูปแบบคำตอบจาก AI ไม่ใช่ JSON");
+ }
+}
+
+$("btnToggleAiKey").onclick = () => {
+ const inp = $("aiUserApiKeyInput");
+ inp.type = inp.type === "password" ? "text" : "password";
+};
+$("btnSaveAiKey").onclick = () => {
+ if(!activeUserId) return;
+ const k = $("aiUserApiKeyInput").value.trim();
+ if(!k){ alert("กรุณาใส่ Gemini API Key ก่อนบันทึก"); return; }
+ localStorage.setItem(getUserKey("gemini_api_key"), k);
+ renderAICoach();
+};
+$("btnClearAiKey").onclick = () => {
+ if(!activeUserId) return;
+ localStorage.removeItem(getUserKey("gemini_api_key"));
+ $("aiUserApiKeyInput").value = "";
+ renderAICoach();
+};
+$("aiBankSearch").addEventListener("input", renderCoachBankList);
+$("aiGoalInput").addEventListener("change", saveAiProfile);
+$("aiLevelInput").addEventListener("change", saveAiProfile);
+$("aiEquipInput").addEventListener("change", saveAiProfile);
+
+$("btnAskGemini").onclick = async () => {
+ if(!activeUserId) return;
+ saveAiProfile();
+ const apiKey = (localStorage.getItem(getUserKey("gemini_api_key")) || $("aiUserApiKeyInput").value || "").trim();
+ if(!apiKey){
+  $("aiSuggestionResult").innerHTML = `<div class="notice" style="color:var(--red)">กรุณาใส่และบันทึก Gemini API Key ของบัญชีนี้ก่อนเรียกใช้ AI</div>`;
+  return;
+ }
+ if(!navigator.onLine){
+  $("aiSuggestionResult").innerHTML = `<div class="notice">ขณะนี้ไม่มีอินเทอร์เน็ต แต่คุณยังเลือกท่าจาก "คลังท่าในเครื่อง" ด้านล่างส่งเข้าตารางฝึกได้ทันที</div>`;
+  return;
+ }
+ const u = getActiveUser();
+ const goal = $("aiGoalInput").value.trim() || "ลดไขมัน รักษามวลกล้ามเนื้อ";
+ const level = $("aiLevelInput").value;
+ const equip = $("aiEquipInput").value.trim() || "ดัมเบล, บอดี้เวท";
+ const existing = getAllCoachExercises().map(x => x.name);
+
+ $("btnAskGemini").disabled = true;
+ $("aiStatusText").textContent = "กำลังวิเคราะห์ด้วย " + GEMINI_COACH_MODEL + "...";
+ $("aiSuggestionResult").innerHTML = "";
+
+ const wCtx = getTodayWorkoutContext();
+const todayStatusText = wCtx.isCompleted
+ ? `ฝึกครบตามแผนวันนี้แล้ว (${wCtx.done}/${wCtx.total} ท่า)`
+ : (wCtx.isExercising ? `กำลังออกกำลังกายของวันนี้อยู่ (${wCtx.done}/${wCtx.total} ท่า)` : `ยังไม่ได้เริ่มเซสชันวันนี้ (${wCtx.done}/${wCtx.total} ท่า)`);
+const prompt = `คุณเป็นผู้ช่วยโค้ชฟิตเนส วิเคราะห์โปรไฟล์ผู้ใช้และแนะนำท่าออกกำลังกายเพิ่มเติมที่ยังไม่ซ้ำกับที่มีอยู่
+วันที่ปัจจุบัน: ${wCtx.today} | สถานะการออกกำลังกายวันนี้: ${todayStatusText} | แผนวันนี้: ${wCtx.tPlan.label}
+ข้อมูลผู้ใช้: ชื่อ ${u ? u.name : "ผู้ใช้"}, เป้าหมาย: ${goal}, ระดับ: ${level}, อุปกรณ์/ข้อจำกัด: ${equip}
+ท่าที่มีอยู่แล้ว: ${existing.join(", ")}
+ตอบกลับเป็น JSON ล้วนตามโครงสร้างนี้:
+{"analysis":"สรุปสั้นๆ 2-3 ประโยค","suggestions":[{"name":"ชื่อท่า","category":"หมวดหมู่","equipment":"อุปกรณ์","sets":"เซต/ครั้ง หรือ เวลา","desc":"คำแนะนำสั้นๆ"}]}
+ขอท่าแนะนำ 3-4 ท่า`;
+
+ try {
+  const url = `https://generativelanguage.googleapis.com/v1beta/${GEMINI_COACH_MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const res = await fetch(url, {
+   method: "POST",
+   headers: { "Content-Type": "application/json" },
+   body: JSON.stringify({
+    contents: [{ parts: [{ text: prompt }] }],
+    generationConfig: { responseMimeType: "application/json" }
+   })
+  });
+  const data = await res.json();
+  if(!res.ok) throw new Error(data?.error?.message || ("HTTP " + res.status));
+  const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+  const parsed = parseGeminiJsonFlexible(raw);
+  const suggestions = Array.isArray(parsed.suggestions) ? parsed.suggestions : [];
+  window.__latestCoachSuggestions = suggestions;
+
+  $("aiSuggestionResult").innerHTML = `
+   <div class="card" style="background:#f8fbfa;margin-top:10px">
+    <div style="font-weight:700;margin-bottom:6px">ผลการวิเคราะห์โปรไฟล์</div>
+    <p class="muted" style="margin:0 0 12px;color:var(--ink)">${escapeHtml(parsed.analysis || "")}</p>
+    <div style="font-weight:700;margin-bottom:6px">ท่าแนะนำเพิ่มเติม</div>
+    ${suggestions.map((s, i) => `
+     <div class="meal-item">
+      <div>
+       <div><strong>${escapeHtml(s.name || "ท่าแนะนำ")}</strong> <span class="meal-tag">${escapeHtml(s.category || "ทั่วไป")}</span></div>
+       <div class="muted" style="margin-top:3px">${escapeHtml(s.sets || "3 × 10")} · ${escapeHtml(s.equipment || "")}</div>
+       <div class="muted">${escapeHtml(s.desc || "")}</div>
+      </div>
+      <button type="button" class="primary" style="padding:7px 11px;font-size:12px" data-save-ai-sugg="${i}">+ เก็บเข้าคลัง</button>
+     </div>
+    `).join("")}
+   </div>
+  `;
+
+  $("aiSuggestionResult").querySelectorAll("[data-save-ai-sugg]").forEach(btn => {
+   btn.onclick = () => {
+    const s = (window.__latestCoachSuggestions || [])[Number(btn.dataset.saveAiSugg)];
+    if(!s || !s.name) return;
+    const cur = getAiCustomExercises();
+    const dup = getAllCoachExercises().some(item => item.name.trim().toLowerCase() === s.name.trim().toLowerCase());
+    if(dup){ alert("มีท่านี้ในคลังอยู่แล้ว"); return; }
+    cur.push({
+     id: "ai_ex_" + Date.now() + "_" + Math.random().toString(36).slice(2,5),
+     name: s.name.trim(),
+     category: s.category || "ทั่วไป",
+     equipment: s.equipment || equip,
+     sets: s.sets || "3 × 10",
+     desc: s.desc || "",
+     fromAI: true
+    });
+    saveAiCustomExercises(cur);
+    renderCoachBankList();
+    alert(`เก็บ "${s.name}" เข้าคลังของบัญชีนี้แล้ว`);
+   };
+  });
+ } catch(err){
+  $("aiSuggestionResult").innerHTML = `<div class="notice" style="color:var(--red)">เกิดข้อผิดพลาด: ${escapeHtml(err.message)}</div>`;
+ } finally {
+  $("btnAskGemini").disabled = false;
+  $("aiStatusText").textContent = "";
+ }
+};
+
+window.addEventListener("online", updateAiNetworkBadge);
+window.addEventListener("offline", updateAiNetworkBadge);
 
 // ==================== 2. จับเวลาและบันทึกการทำ IF ====================
 function getFastHoursFromMode(mode){
@@ -1198,7 +1669,6 @@ $("ifManualForm").addEventListener("submit", e => {
  renderIF();
 });
 
-// อัปเดตตัวนับเวลาทุกวินาทีเมื่อกำลังจับเวลาอยู่
 setInterval(() => {
  if(activeUserId && ifState && ifState.startTime && !$("if_timer").classList.contains("hidden")){
   renderIF();
@@ -1357,7 +1827,7 @@ $("measureForm").onsubmit=e=>{
 
 $("exportData").onclick=()=>{
  const u = getActiveUser();
- const data={version:7,userProfile:u,weights:records,activity,measurements:measures,checked,customPlans:plans,nutriGoals,nutriLogs,ifState,ifLogs};
+ const data={version:8,userProfile:u,weights:records,activity,measurements:measures,checked,customPlans:plans,nutriGoals,nutriLogs,ifState,ifLogs,aiCustomExercises:getAiCustomExercises(),aiProfile:getAiProfile()};
  const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download=`fitness-${u?u.name:"user"}-${todayISO()}.json`;a.click();URL.revokeObjectURL(url);
@@ -1376,13 +1846,43 @@ $("importData").onchange=async e=>{
   if(data.nutriLogs){nutriLogs={...nutriLogs,...data.nutriLogs};saveNutri();}
   if(data.ifState){ifState=data.ifState;saveIFState();}
   if(data.ifLogs){ifLogs=[...ifLogs,...data.ifLogs];saveIFLogs();}
+  if(data.aiCustomExercises){localStorage.setItem(getUserKey("ai_custom_exercises"),JSON.stringify(data.aiCustomExercises));}
+  if(data.aiProfile){localStorage.setItem(getUserKey("ai_profile"),JSON.stringify(data.aiProfile));}
   localStorage.setItem(getUserKey("weights"),JSON.stringify(records));
   saveActivity(); localStorage.setItem(getUserKey("measures"),JSON.stringify(measures)); localStorage.setItem(getUserKey("checked"),JSON.stringify(checked));
-  renderDay();renderWeights();renderNutrition();renderIF();renderCalendar();renderDashboard();
+  renderDay();renderAICoach();renderWeights();renderNutrition();renderIF();renderCalendar();renderDashboard();
   alert("นำเข้าข้อมูลเรียบร้อย");
  }catch(err){alert("ไฟล์ไม่ถูกต้องหรืออ่านไม่ได้")}
  e.target.value="";
 };
+
+
+$("btnJumpTodayWorkout").onclick = () => {
+ currentDay = getTodayDayKey();
+ document.querySelectorAll("[data-day]").forEach(b => b.classList.toggle("active", b.dataset.day === currentDay));
+ renderDay();
+};
+$("btnToggleTodaySession").onclick = () => {
+ const ctx = getTodayWorkoutContext();
+ if(ctx.isExercising && !ctx.isCompleted){
+  activeWorkoutSession.active = false;
+  syncTodayWorkoutStatus(true);
+ } else {
+  currentDay = ctx.todayKey;
+  document.querySelectorAll("[data-day]").forEach(b => b.classList.toggle("active", b.dataset.day === currentDay));
+  activeWorkoutSession = {
+   date: ctx.today,
+   dayKey: ctx.todayKey,
+   active: true,
+   startedAt: activeWorkoutSession.startedAt || new Date().toISOString()
+  };
+  syncTodayWorkoutStatus(true);
+  renderDay();
+ }
+};
+$("btnRestTimer60").onclick = () => startRestTimer(60);
+$("btnRestTimer90").onclick = () => startRestTimer(90);
+$("btnStopRestTimer").onclick = stopRestTimer;
 
 if(activeUserId && getActiveUser()){ loginSuccess(activeUserId); } else { showAuthScreen(); }
 </script>
