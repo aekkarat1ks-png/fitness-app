@@ -200,6 +200,22 @@
                     <div class="absolute -right-4 -bottom-6 text-8xl opacity-15 pointer-events-none">💪</div>
                 </div>
 
+                <!-- Active Fitness Goal, Body Shape & AI Analysis Card -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-600 flex items-center justify-center text-xs">🎯</span>
+                            <h3 class="font-bold text-sm">เป้าหมายการออกกำลังกาย & รูปทรง</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="runAIGoalAnalysisAndApply(true)" class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-300">✨ AI วิเคราะห์</button>
+                            <button onclick="openModal('modal-goal-settings')" class="text-xs font-bold text-emerald-600 dark:text-emerald-400">ตั้งเป้า / ปรับ</button>
+                        </div>
+                    </div>
+                    <div id="today-goal-summary" class="space-y-2"></div>
+                    <div id="today-ai-plan-banner" class="hidden mt-3 p-3 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/50 dark:border-purple-800/40 text-[11px] space-y-1"></div>
+                </div>
+
                 <!-- Daily Checklist (Today's Exercises with Demo Links) -->
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
                     <div class="flex items-center justify-between mb-3">
@@ -476,6 +492,15 @@
                     </button>
                 </div>
 
+                <!-- Goal Progress Card in Analytics -->
+                <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="font-bold text-sm">🎯 ความคืบหน้าเป้าหมาย & สัดส่วน</h3>
+                        <button onclick="openModal('modal-goal-settings')" class="text-xs font-bold text-emerald-600">แก้ไขเป้า</button>
+                    </div>
+                    <div id="analytics-goal-detail" class="text-xs space-y-1.5"></div>
+                </div>
+
                 <!-- Weight & Body Metrics Card -->
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
                     <div class="flex items-center justify-between mb-3">
@@ -526,7 +551,7 @@
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="font-bold text-sm">📅 ปฏิทินความสม่ำเสมอเดือนนี้</h3>
-                        <span id="calendar-streak-text" class="text-xs font-bold text-amber-500">🔥 0 วันติด</span>
+                        <span id="calendar-streak-text" class="text-xs font-bold text-amber-500">🔥 0 วันสำเร็จ</span>
                     </div>
                     <div id="consistency-calendar-grid" class="grid grid-cols-7 gap-1.5 text-center"></div>
                 </div>
@@ -681,6 +706,124 @@
     <!-- ========================================================= -->
     <!-- 4. MODALS & BOTTOM SHEETS (CLEAN ON-DEMAND TOOLS)         -->
     <!-- ========================================================= -->
+
+    <!-- Modal: Fitness Goal & Body Profile Settings -->
+    <div id="modal-goal-settings" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 no-print" onclick="if(event.target===this) closeModal('modal-goal-settings')">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-sm space-y-3 max-h-[88vh] overflow-y-auto">
+            <h3 class="font-extrabold text-base">🎯 ตั้งเป้าหมาย & สัดส่วนร่างกาย</h3>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">น้ำหนักตอนนี้ (kg)</label>
+                    <input type="number" step="0.1" id="goal-current-weight" oninput="previewGoalCalculation()" placeholder="เช่น 72.0" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">ส่วนสูงตอนนี้ (cm)</label>
+                    <input type="number" id="goal-current-height" oninput="previewGoalCalculation()" placeholder="เช่น 172" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-xs text-slate-400 font-bold">เป้าหมายหลักที่ต้องการ</label>
+                <select id="goal-type-input" onchange="toggleGoalFields(); previewGoalCalculation();" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+                    <option value="weight_loss">📉 ลดน้ำหนัก (Weight Loss)</option>
+                    <option value="recomp">✨ กระชับสัดส่วน / Recomp</option>
+                    <option value="muscle_gain">💪 เพิ่มน้ำหนัก / สร้างกล้ามเนื้อ</option>
+                    <option value="consistency">🔥 เน้นความสม่ำเสมอรายสัปดาห์</option>
+                    <option value="strength">🏋️ เน้นพละกำลัง Est. 1RM (kg)</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="text-xs text-slate-400 font-bold">ชื่อเป้าหมาย (ปรับแต่งได้)</label>
+                <input type="text" id="goal-title-input" placeholder="เช่น ลดน้ำหนักให้เหลือ 66 kg หรือ กระชับหน้าท้องและต้นขา" class="w-full mt-1 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+            </div>
+
+            <div id="goal-target-weight-wrap" class="space-y-2">
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label id="goal-target-weight-label" class="text-xs text-slate-400 font-bold">น้ำหนักเป้าหมาย (kg)</label>
+                        <input type="number" step="0.1" id="goal-target-weight" oninput="syncDeltaFromTarget(); previewGoalCalculation();" placeholder="เช่น 66.0" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+                    </div>
+                    <div>
+                        <label id="goal-delta-weight-label" class="text-xs text-slate-400 font-bold">อยากลด/เพิ่ม (kg)</label>
+                        <input type="number" step="0.1" min="0" id="goal-delta-weight" oninput="syncTargetFromDelta(); previewGoalCalculation();" placeholder="เช่น 5.0" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+                    </div>
+                </div>
+            </div>
+
+            <div id="goal-target-days-wrap" class="hidden">
+                <label class="text-xs text-slate-400 font-bold">จำนวนวันที่ฝึกต่อสัปดาห์ (1-7 วัน)</label>
+                <input type="number" min="1" max="7" id="goal-target-days" value="4" oninput="previewGoalCalculation()" class="w-full mt-1 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+            </div>
+
+            <div id="goal-target-1rm-wrap" class="hidden space-y-2">
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">ท่าหลักที่โฟกัส</label>
+                    <input type="text" id="goal-lift-name" placeholder="เช่น Squat, Bench Press" class="w-full mt-1 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">เป้า Est. 1RM (kg)</label>
+                    <input type="number" id="goal-target-1rm" placeholder="เช่น 80" oninput="previewGoalCalculation()" class="w-full mt-1 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+                </div>
+            </div>
+
+            <div>
+                <label class="text-xs text-slate-400 font-bold">ระยะเวลาโฟกัส (วัน)</label>
+                <select id="goal-duration-days" onchange="previewGoalCalculation()" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+                    <option value="14">14 วัน (Sprint เริ่มต้น)</option>
+                    <option value="30">30 วัน (1 เดือน)</option>
+                    <option value="60">60 วัน (2 เดือน)</option>
+                    <option value="90">90 วัน (ไตรมาส)</option>
+                </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">รูปทรง / สัดส่วนที่อยากได้</label>
+                    <select id="goal-body-shape" onchange="previewGoalCalculation()" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+                        <option value="lean_athletic">🏃 ลีนกระชับ (Lean & Athletic)</option>
+                        <option value="v_taper_muscular">💪 กล้ามเนื้อชัด / V-Shape</option>
+                        <option value="hourglass_toned">✨ เอวคอด สะโพก/ต้นขากระชับ</option>
+                        <option value="balanced_fit">⚖️ สมดุล แข็งแรงสุขภาพดี</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">อุปกรณ์ฝึกหลัก</label>
+                    <select id="goal-equipment-pref" onchange="previewGoalCalculation()" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+                        <option value="bodyweight">บอดี้เวท (ที่บ้าน)</option>
+                        <option value="dumbbell">ดัมเบล / Home Gym</option>
+                        <option value="fullgym">ฟิตเนสครบวงจร</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="text-xs text-slate-400 font-bold">จุดที่อยากเน้นปรับรูปทรง / โน้ตเพิ่มเติม</label>
+                <input type="text" id="goal-shape-notes" oninput="previewGoalCalculation()" placeholder="เช่น ลดหน้าท้องล่าง เน้นไหล่-อก หรือปวดเข่าเบาๆ" class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
+            </div>
+
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 pt-1 cursor-pointer">
+                <input type="checkbox" id="goal-sync-nutrition" checked class="rounded accent-emerald-600">
+                <span>ปรับเป้าแคลอรีและโปรตีนรายวันตามโหมดนี้ให้อัตโนมัติ</span>
+            </label>
+
+            <label class="flex items-center gap-2 text-xs font-semibold text-purple-700 dark:text-purple-300 cursor-pointer">
+                <input type="checkbox" id="goal-ai-apply-all" checked class="rounded accent-purple-600">
+                <span>ให้ AI วิเคราะห์และนำไปปรับใช้ทุกหมวด (ตารางฝึก, คลังท่า, เมนูอาหาร, โค้ช)</span>
+            </label>
+
+            <div id="goal-calc-preview" class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200/60 dark:border-emerald-800/40 text-xs space-y-1"></div>
+
+            <div id="goal-ai-insight-box" class="hidden p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200/60 dark:border-purple-800/40 text-xs space-y-1"></div>
+
+            <div class="flex gap-2 pt-2">
+                <button onclick="closeModal('modal-goal-settings')" class="flex-1 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">ยกเลิก</button>
+                <button onclick="saveFitnessGoal(false)" class="flex-1 py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold">บันทึกเป้าหมาย</button>
+                <button onclick="saveFitnessGoal(true)" class="flex-1 py-2.5 rounded-2xl bg-purple-600 text-white text-xs font-bold">✨ AI วิเคราะห์ & ปรับทุกหมวด</button>
+            </div>
+        </div>
+    </div>
 
     <!-- Quick-Add Bottom Sheet -->
     <div id="modal-quick-add" class="modal-backdrop fixed inset-0 z-50 hidden items-end justify-center bg-black/60 backdrop-blur-xs no-print" onclick="if(event.target===this) closeModal('modal-quick-add')">
@@ -842,7 +985,7 @@
             </div>
             <select id="bmr-goal" class="w-full px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
                 <option value="-400">ลดไขมัน (-400 kcal/วัน)</option>
-                <option value="0">รักษาน้ำหนัก (TDEE)</option>
+                <option value="0">กระชับสัดส่วน / รักษาน้ำหนัก (TDEE)</option>
                 <option value="300">เพิ่มกล้ามเนื้อ (+300 kcal/วัน)</option>
             </select>
             <div class="flex gap-2 pt-2">
@@ -1073,6 +1216,7 @@
             m.classList.add('flex');
             if (id === 'modal-meal-planner') renderMealPlanner();
             if (id === 'modal-exercise-library') renderExerciseLibrary();
+            if (id === 'modal-goal-settings') populateGoalForm();
         }
         function closeModal(id) {
             const m = document.getElementById(id);
@@ -1101,6 +1245,16 @@
                 equippedSkin: avatar || '🐱',
                 ownedSkins: ['cat_default'],
                 goals: { calories: 2000, protein: 140, carbs: 220, fat: 60, height: 170 },
+                fitnessGoal: {
+                    type: 'weight_loss',
+                    title: 'ลดน้ำหนักให้เหลือ 65 kg',
+                    targetDaysPerWeek: 4,
+                    targetWeight: 65.0,
+                    liftName: 'Squat',
+                    target1RM: 80,
+                    durationDays: 30,
+                    startDate: getTodayStr()
+                },
                 schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
                 foodLogs: {},
                 waterLogs: {},
@@ -1143,6 +1297,16 @@
                             fat: 60,
                             height: Number(lu.height) || 170
                         },
+                        fitnessGoal: {
+                            type: 'weight_loss',
+                            title: 'ลดน้ำหนักให้เหลือ 65 kg',
+                            targetDaysPerWeek: 4,
+                            targetWeight: 65.0,
+                            liftName: 'Squat',
+                            target1RM: 80,
+                            durationDays: 30,
+                            startDate: getTodayStr()
+                        },
                         schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
                         foodLogs: {},
                         waterLogs: {},
@@ -1181,6 +1345,540 @@
 
         function getUser() {
             return users[currentUserId];
+        }
+
+        // --- FITNESS GOAL & BODY PROFILE LOGIC ---
+        function ensureGoalInitialized(u) {
+            if (!u.fitnessGoal) {
+                u.fitnessGoal = {
+                    type: 'weight_loss',
+                    title: 'ลดน้ำหนักให้เหลือ 65 kg',
+                    targetDaysPerWeek: 4,
+                    targetWeight: 65.0,
+                    liftName: 'Squat',
+                    target1RM: 80,
+                    durationDays: 30,
+                    startDate: getTodayStr()
+                };
+            }
+        }
+
+        function getLatestWeight(u) {
+            const logs = u.weightLogs || [];
+            return logs.length ? Number(logs[logs.length - 1].weight) : 68.0;
+        }
+
+        function toggleGoalFields() {
+            const type = document.getElementById('goal-type-input').value;
+            const showWeight = type === 'weight_loss' || type === 'muscle_gain' || type === 'recomp';
+            document.getElementById('goal-target-weight-wrap').classList.toggle('hidden', !showWeight);
+            document.getElementById('goal-target-days-wrap').classList.toggle('hidden', type !== 'consistency');
+            document.getElementById('goal-target-1rm-wrap').classList.toggle('hidden', type !== 'strength');
+
+            const currW = parseFloat(document.getElementById('goal-current-weight')?.value) || 68;
+            const targetInput = document.getElementById('goal-target-weight');
+            const deltaInput = document.getElementById('goal-delta-weight');
+            const deltaLabel = document.getElementById('goal-delta-weight-label');
+
+            if (type === 'weight_loss') {
+                deltaLabel.textContent = 'อยากลด (kg)';
+                if (parseFloat(targetInput.value) >= currW) {
+                    targetInput.value = Math.max(35, Number((currW - 3).toFixed(1)));
+                }
+                syncDeltaFromTarget();
+            } else if (type === 'muscle_gain') {
+                deltaLabel.textContent = 'อยากเพิ่ม (kg)';
+                if (parseFloat(targetInput.value) <= currW) {
+                    targetInput.value = Number((currW + 3).toFixed(1));
+                }
+                syncDeltaFromTarget();
+            } else if (type === 'recomp') {
+                deltaLabel.textContent = 'ส่วนต่าง นน. (kg)';
+                syncDeltaFromTarget();
+            }
+        }
+
+        function syncDeltaFromTarget() {
+            const type = document.getElementById('goal-type-input').value;
+            const currW = parseFloat(document.getElementById('goal-current-weight').value) || 0;
+            const targetW = parseFloat(document.getElementById('goal-target-weight').value) || 0;
+            const deltaEl = document.getElementById('goal-delta-weight');
+            if (type === 'weight_loss') {
+                deltaEl.value = Math.max(0, Number((currW - targetW).toFixed(1)));
+            } else if (type === 'muscle_gain') {
+                deltaEl.value = Math.max(0, Number((targetW - currW).toFixed(1)));
+            } else {
+                deltaEl.value = Math.abs(Number((currW - targetW).toFixed(1)));
+            }
+        }
+
+        function syncTargetFromDelta() {
+            const type = document.getElementById('goal-type-input').value;
+            const currW = parseFloat(document.getElementById('goal-current-weight').value) || 0;
+            const delta = Math.max(0, parseFloat(document.getElementById('goal-delta-weight').value) || 0);
+            const targetEl = document.getElementById('goal-target-weight');
+            if (type === 'weight_loss') {
+                targetEl.value = Math.max(30, Number((currW - delta).toFixed(1)));
+            } else if (type === 'muscle_gain') {
+                targetEl.value = Number((currW + delta).toFixed(1));
+            }
+        }
+
+        function computeSuggestedMacros(weightKg, heightCm, mode) {
+            const w = weightKg || 68;
+            const h = heightCm || 170;
+            const estTdee = Math.round((10 * w + 6.25 * h - 5 * 28 + 5) * 1.45);
+            let adj = 0;
+            let proMult = 2.0;
+            if (mode === 'weight_loss') { adj = -400; proMult = 2.0; }
+            else if (mode === 'muscle_gain') { adj = 280; proMult = 2.1; }
+            else if (mode === 'recomp') { adj = -150; proMult = 2.2; }
+
+            const calories = Math.max(1300, estTdee + adj);
+            const protein = Math.round(w * proMult);
+            const fat = Math.round((calories * 0.25) / 9);
+            const carbs = Math.max(50, Math.round((calories - protein * 4 - fat * 9) / 4));
+            return { calories, protein, carbs, fat };
+        }
+
+        function previewGoalCalculation() {
+            const currW = parseFloat(document.getElementById('goal-current-weight').value) || 68;
+            const currH = parseFloat(document.getElementById('goal-current-height').value) || 170;
+            const type = document.getElementById('goal-type-input').value;
+            const targetW = parseFloat(document.getElementById('goal-target-weight').value) || currW;
+            const durationDays = parseInt(document.getElementById('goal-duration-days').value) || 30;
+            const shapeKey = document.getElementById('goal-body-shape')?.value || 'balanced_fit';
+            const shapeLabel = getShapeLabel(shapeKey);
+
+            const hMeter = currH / 100;
+            const bmi = (currW / (hMeter * hMeter)).toFixed(1);
+            const macros = computeSuggestedMacros(currW, currH, type);
+
+            let extraLine = '';
+            if (type === 'weight_loss') {
+                const diff = Math.max(0, currW - targetW);
+                const weeks = Math.max(1, durationDays / 7);
+                const perWeek = (diff / weeks).toFixed(2);
+                extraLine = `ลด ${diff.toFixed(1)} kg ใน ${durationDays} วัน (เฉลี่ย ${perWeek} kg/สัปดาห์)`;
+            } else if (type === 'muscle_gain') {
+                const diff = Math.max(0, targetW - currW);
+                const weeks = Math.max(1, durationDays / 7);
+                const perWeek = (diff / weeks).toFixed(2);
+                extraLine = `เพิ่ม ${diff.toFixed(1)} kg ใน ${durationDays} วัน (เฉลี่ย ${perWeek} kg/สัปดาห์)`;
+            } else if (type === 'recomp') {
+                extraLine = `กระชับสัดส่วน • เน้นโปรตีนสูง + เวทเทรนนิ่ง (เป้า นน. ${targetW.toFixed(1)} kg)`;
+            } else if (type === 'consistency') {
+                const daysWk = parseInt(document.getElementById('goal-target-days').value) || 4;
+                extraLine = `ฝึกให้ได้ ${daysWk} วัน/สัปดาห์ ต่อเนื่อง ${durationDays} วัน`;
+            } else {
+                const lift = document.getElementById('goal-lift-name').value.trim() || 'Squat';
+                const rm = parseFloat(document.getElementById('goal-target-1rm').value) || 80;
+                extraLine = `เพิ่ม Est. 1RM ท่า ${lift} เป็น ${rm} kg`;
+            }
+
+            document.getElementById('goal-calc-preview').innerHTML = `
+                <p class="font-bold text-emerald-800 dark:text-emerald-200">BMI ปัจจุบัน: ${bmi} • รูปทรง: ${shapeLabel} • ${extraLine}</p>
+                <p class="text-slate-600 dark:text-slate-300">เป้าแนะนำ: <b>${macros.calories} kcal</b> • โปรตีน <b>${macros.protein}g</b> • คาร์บ ${macros.carbs}g • ไขมัน ${macros.fat}g</p>
+            `;
+        }
+
+        function populateGoalForm() {
+            const u = getUser();
+            ensureGoalInitialized(u);
+            const g = u.fitnessGoal;
+            const latestW = getLatestWeight(u);
+            const currH = u.goals?.height || 170;
+
+            document.getElementById('goal-current-weight').value = latestW;
+            document.getElementById('goal-current-height').value = currH;
+            document.getElementById('goal-type-input').value = g.type || 'weight_loss';
+            document.getElementById('goal-title-input').value = g.title || '';
+            document.getElementById('goal-target-weight').value = g.targetWeight ?? Math.max(40, Number((latestW - 3).toFixed(1)));
+            document.getElementById('goal-target-days').value = g.targetDaysPerWeek ?? 4;
+            document.getElementById('goal-lift-name').value = g.liftName || 'Squat';
+            document.getElementById('goal-target-1rm').value = g.target1RM ?? 80;
+            document.getElementById('goal-duration-days').value = String(g.durationDays || 30);
+            document.getElementById('goal-body-shape').value = g.bodyShape || 'balanced_fit';
+            document.getElementById('goal-equipment-pref').value = g.equipment || 'bodyweight';
+            document.getElementById('goal-shape-notes').value = g.shapeNotes || '';
+
+            toggleGoalFields();
+            previewGoalCalculation();
+        }
+
+        async function saveFitnessGoal(forceAI = false) {
+            const u = getUser();
+            ensureGoalInitialized(u);
+            const currW = parseFloat(document.getElementById('goal-current-weight').value) || getLatestWeight(u);
+            const currH = parseFloat(document.getElementById('goal-current-height').value) || (u.goals?.height || 170);
+            const type = document.getElementById('goal-type-input').value;
+            const titleInput = document.getElementById('goal-title-input').value.trim();
+            const targetWeight = parseFloat(document.getElementById('goal-target-weight').value) || currW;
+            const targetDaysPerWeek = Math.max(1, Math.min(7, parseInt(document.getElementById('goal-target-days').value) || 4));
+            const liftName = document.getElementById('goal-lift-name').value.trim() || 'Squat';
+            const target1RM = parseFloat(document.getElementById('goal-target-1rm').value) || 80;
+            const durationDays = parseInt(document.getElementById('goal-duration-days').value) || 30;
+            const bodyShape = document.getElementById('goal-body-shape')?.value || 'balanced_fit';
+            const equipment = document.getElementById('goal-equipment-pref')?.value || 'bodyweight';
+            const shapeNotes = document.getElementById('goal-shape-notes')?.value.trim() || '';
+            const syncNutri = document.getElementById('goal-sync-nutrition').checked;
+            const applyAllWithAI = forceAI || document.getElementById('goal-ai-apply-all')?.checked;
+
+            const today = getTodayStr();
+            const wIdx = u.weightLogs.findIndex(item => item.date === today);
+            if (wIdx >= 0) u.weightLogs[wIdx].weight = currW;
+            else u.weightLogs.push({ date: today, weight: currW });
+
+            u.goals = u.goals || { calories: 2000, protein: 140, carbs: 220, fat: 60, height: currH };
+            u.goals.height = currH;
+            if (syncNutri) {
+                const suggested = computeSuggestedMacros(currW, currH, type);
+                u.goals.calories = suggested.calories;
+                u.goals.protein = suggested.protein;
+                u.goals.carbs = suggested.carbs;
+                u.goals.fat = suggested.fat;
+            }
+
+            const autoTitle = type === 'weight_loss'
+                ? `ลดน้ำหนักให้เหลือ ${targetWeight} kg`
+                : type === 'muscle_gain'
+                ? `เพิ่มน้ำหนัก/สร้างกล้ามเนื้อสู่ ${targetWeight} kg`
+                : type === 'recomp'
+                ? `กระชับสัดส่วน (เป้า ${targetWeight} kg)`
+                : type === 'strength'
+                ? `เป้า ${liftName} 1RM ${target1RM} kg`
+                : `ซ้อมให้ครบ ${targetDaysPerWeek} วัน/สัปดาห์`;
+
+            u.fitnessGoal = {
+                type,
+                title: titleInput || autoTitle,
+                targetWeight,
+                targetDaysPerWeek,
+                liftName,
+                target1RM,
+                durationDays,
+                bodyShape,
+                equipment,
+                shapeNotes,
+                startDate: u.fitnessGoal.startDate || today
+            };
+
+            saveAllData();
+            closeModal('modal-goal-settings');
+            refreshAllUI();
+            if (applyAllWithAI) {
+                await runAIGoalAnalysisAndApply(true);
+            } else {
+                grantReward(10, 5, 'อัปเดตสัดส่วนและเป้าหมายแล้ว');
+            }
+        }
+
+        function getWeekCompletedCount(completedDates) {
+            const now = new Date();
+            const day = now.getDay();
+            const diffToMon = day === 0 ? -6 : 1 - day;
+            const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+            monday.setHours(0, 0, 0, 0);
+            return (completedDates || []).filter(ds => {
+                const [y, m, d] = ds.split('-').map(Number);
+                const dt = new Date(y, m - 1, d);
+                return dt >= monday;
+            }).length;
+        }
+
+        const BODY_SHAPE_LABELS = {
+            lean_athletic: 'ลีนกระชับ (Lean & Athletic)',
+            v_taper_muscular: 'กล้ามเนื้อชัด / V-Shape',
+            hourglass_toned: 'เอวคอด สะโพก/ต้นขากระชับ',
+            balanced_fit: 'สมดุล แข็งแรงสุขภาพดี'
+        };
+
+        function getShapeLabel(shapeKey) {
+            return BODY_SHAPE_LABELS[shapeKey] || BODY_SHAPE_LABELS.balanced_fit;
+        }
+
+        function buildGoalContextPayload(u) {
+            const g = u.fitnessGoal || {};
+            const latestW = getLatestWeight(u);
+            const h = u.goals?.height || 170;
+            const bmi = Number((latestW / Math.pow(h / 100, 2)).toFixed(1));
+            return {
+                name: u.name,
+                currentWeightKg: latestW,
+                heightCm: h,
+                bmi,
+                goalType: g.type || 'weight_loss',
+                goalTitle: g.title || '',
+                targetWeightKg: g.targetWeight || latestW,
+                targetDaysPerWeek: g.targetDaysPerWeek || 4,
+                liftName: g.liftName || 'Squat',
+                target1RMKg: g.target1RM || 80,
+                durationDays: g.durationDays || 30,
+                bodyShape: g.bodyShape || 'balanced_fit',
+                bodyShapeLabel: getShapeLabel(g.bodyShape),
+                equipment: g.equipment || 'bodyweight',
+                shapeNotes: g.shapeNotes || ''
+            };
+        }
+
+        function buildLocalAIAdaptation(u) {
+            const ctx = buildGoalContextPayload(u);
+            const macros = computeSuggestedMacros(ctx.currentWeightKg, ctx.heightCm, ctx.goalType);
+            const prefix = ctx.equipment === 'dumbbell' ? 'Dumbbell ' : ctx.equipment === 'fullgym' ? 'Barbell/Cable ' : '';
+            const isMuscle = ctx.goalType === 'muscle_gain' || ctx.goalType === 'strength' || ctx.bodyShape === 'v_taper_muscular';
+            const isRecomp = ctx.goalType === 'recomp' || ctx.bodyShape === 'hourglass_toned';
+
+            const repsMain = ctx.goalType === 'strength' ? '6-8 ครั้ง' : isMuscle ? '10-12 ครั้ง' : '15-18 ครั้ง';
+            const setsMain = isMuscle || isRecomp ? 4 : 3;
+            const cardSeconds = ctx.goalType === 'weight_loss' ? '45 วินาที' : '30 วินาที';
+
+            const schedulePatch = {
+                1: {
+                    focus: `${ctx.bodyShapeLabel} • Push (อก/ไหล่/แขน)`,
+                    exercises: [
+                        { name: `${prefix}${isRecomp ? 'Incline Push Up / Press' : 'Chest Press / Push Up'}`, sets: setsMain, reps: repsMain, done: false },
+                        { name: `${prefix}Shoulder Press`, sets: 3, reps: repsMain, done: false },
+                        { name: isMuscle ? 'Lateral Raise' : 'Tricep Dips', sets: 3, reps: '12-15 ครั้ง', done: false }
+                    ]
+                },
+                2: {
+                    focus: `${ctx.bodyShapeLabel} • Pull & Posture`,
+                    exercises: [
+                        { name: `${prefix}Row (ดึงหลัง)`, sets: setsMain, reps: repsMain, done: false },
+                        { name: 'Superman / Lat Pulldown', sets: 3, reps: repsMain, done: false },
+                        { name: `${prefix}Bicep Curl`, sets: 3, reps: '12 ครั้ง', done: false }
+                    ]
+                },
+                3: {
+                    focus: ctx.goalType === 'weight_loss' ? 'Fat Burn Conditioning & Core' : 'Core Stability & Mobility',
+                    exercises: [
+                        { name: ctx.goalType === 'weight_loss' ? 'Burpees / High Knees' : 'Dead Bug / Ab Wheel', sets: 3, reps: cardSeconds, done: false },
+                        { name: 'Forearm Plank', sets: 3, reps: '45 วินาที', done: false }
+                    ]
+                },
+                4: {
+                    focus: `${ctx.bodyShapeLabel} • Lower Body`,
+                    exercises: [
+                        { name: `${prefix}${ctx.liftName || 'Squat'}`, sets: setsMain, reps: repsMain, done: false },
+                        { name: `${prefix}${ctx.bodyShape === 'hourglass_toned' ? 'Glute Bridge & Bulgarian Split Squat' : 'Lunges'}`, sets: 3, reps: '12 ครั้ง/ข้าง', done: false },
+                        { name: 'Calf Raises', sets: 3, reps: '20 ครั้ง', done: false }
+                    ]
+                },
+                5: {
+                    focus: isMuscle ? 'Weak-Point Hypertrophy' : 'Full Body Metabolic Circuit',
+                    exercises: [
+                        { name: `${prefix}Thrusters / Squat to Press`, sets: 3, reps: repsMain, done: false },
+                        { name: 'Mountain Climbers', sets: 3, reps: cardSeconds, done: false }
+                    ]
+                }
+            };
+
+            const suggestedExercises = [
+                { name: ctx.bodyShape === 'hourglass_toned' ? 'Hip Thrust / Glute Bridge' : 'Dumbbell Goblet Squat', sets: setsMain, reps: repsMain },
+                { name: ctx.bodyShape === 'v_taper_muscular' ? 'Dumbbell Lateral Raise' : 'One-Arm Dumbbell Row', sets: 3, reps: '12-15 ครั้ง' },
+                { name: 'Hanging / Lying Leg Raise', sets: 3, reps: '12 ครั้ง' }
+            ];
+
+            const mealPlan = {
+                breakfast: ctx.goalType === 'muscle_gain'
+                    ? 'ไข่ต้ม 3 ฟอง + ข้าวโอ๊ต/โฮลวีต 2 แผ่น + นมโปรตีน'
+                    : 'ไข่ต้ม 2 ฟอง + ขนมปังโฮลวีต 1-2 แผ่น + กรีกโยเกิร์ตไม่หวาน',
+                lunch: `ข้าวกล้อง/ไรซ์เบอร์รี่ + ${isMuscle ? 'อกไก่/เนื้อไม่ติดมัน 180g' : 'อกไก่ลอกหนัง/ปลา 150g'} + ผักใบเขียว`,
+                dinner: ctx.goalType === 'weight_loss'
+                    ? 'ปลานึ่ง/สลัดอกไก่ + ผักลวก (ลดแป้งช่วงเย็น)'
+                    : 'ปลากะพง/เต้าหู้ย่าง + มันหวาน/ข้าวกล้องครึ่งทัพพี + ผักลวก',
+                groceries: [
+                    `โปรตีนหลัก (อกไก่, ไข่ไก่, ปลา, เต้าหู้) — เป้าโปรตีน ${macros.protein}g/วัน`,
+                    'ข้าวกล้อง / ข้าวไรซ์เบอร์รี่ / ขนมปังโฮลวีต',
+                    'บรอกโคลี, ผักกาดหอม, แตงกวา, ผลไม้ไม่หวานจัด',
+                    'น้ำเปล่าอย่างน้อย 2.5 ลิตร/วัน + นอน 7-8 ชม.'
+                ]
+            };
+
+            const summaryText = `AI ปรับแผนสำหรับ "${ctx.goalTitle}" รูปทรง "${ctx.bodyShapeLabel}" (BMI ${ctx.bmi}): เป้า ${macros.calories} kcal (โปรตีน ${macros.protein}g) • เน้น ${repsMain} (${setsMain} เซต) และปรับตารางฝึก-เมนูอาหารเรียบร้อย`;
+
+            return {
+                source: 'Neko AI Engine',
+                macros,
+                schedulePatch,
+                suggestedExercises,
+                mealPlan,
+                waterGoalMl: ctx.goalType === 'weight_loss' ? 2800 : 2500,
+                summaryText
+            };
+        }
+
+        async function runAIGoalAnalysisAndApply(showFeedback = true) {
+            const u = getUser();
+            if (!u) return;
+            ensureGoalInitialized(u);
+
+            const localPlan = buildLocalAIAdaptation(u);
+            let finalPlan = localPlan;
+
+            if (u.apiKey) {
+                try {
+                    const payload = buildGoalContextPayload(u);
+                    const prompt = `คุณคือผู้เชี่ยวชาญด้านฟิตเนสและโภชนาการ วิเคราะห์ข้อมูลผู้ใช้ต่อไปนี้และตอบกลับเป็น JSON เท่านั้น (ไม่มี markdown):
+${JSON.stringify(payload)}
+รูปแบบ JSON ที่ต้องการ:
+{"calories":number,"protein":number,"carbs":number,"fat":number,"summaryText":"สรุปสั้นๆ ภาษาไทยว่าปรับอะไรในตารางฝึกและอาหารบ้าง","coachTip":"คำแนะนำสั้นๆ 1 ประโยค","breakfast":"...","lunch":"...","dinner":"...","topExercise":{"name":"...","sets":3,"reps":"12 ครั้ง"}}`;
+
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${u.apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                    });
+                    const data = await res.json();
+                    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    const cleaned = rawText.replace(/```json|```/g, '').trim();
+                    const parsed = JSON.parse(cleaned);
+
+                    if (parsed && parsed.calories) {
+                        finalPlan = {
+                            ...localPlan,
+                            source: 'Gemini AI',
+                            macros: {
+                                calories: Number(parsed.calories) || localPlan.macros.calories,
+                                protein: Number(parsed.protein) || localPlan.macros.protein,
+                                carbs: Number(parsed.carbs) || localPlan.macros.carbs,
+                                fat: Number(parsed.fat) || localPlan.macros.fat
+                            },
+                            mealPlan: {
+                                ...localPlan.mealPlan,
+                                breakfast: parsed.breakfast || localPlan.mealPlan.breakfast,
+                                lunch: parsed.lunch || localPlan.mealPlan.lunch,
+                                dinner: parsed.dinner || localPlan.mealPlan.dinner
+                            },
+                            suggestedExercises: parsed.topExercise?.name
+                                ? [parsed.topExercise, ...localPlan.suggestedExercises.slice(0, 2)]
+                                : localPlan.suggestedExercises,
+                            summaryText: parsed.summaryText || localPlan.summaryText,
+                            coachTip: parsed.coachTip || ''
+                        };
+                    }
+                } catch (e) {
+                    // Fallback seamlessly to local AI adaptation
+                }
+            }
+
+            u.goals = {
+                ...(u.goals || { height: 170 }),
+                calories: finalPlan.macros.calories,
+                protein: finalPlan.macros.protein,
+                carbs: finalPlan.macros.carbs,
+                fat: finalPlan.macros.fat
+            };
+
+            Object.entries(finalPlan.schedulePatch).forEach(([dayKey, patch]) => {
+                u.schedule[Number(dayKey)] = patch;
+            });
+
+            u.aiAdaptation = {
+                updatedAt: getTodayStr(),
+                source: finalPlan.source,
+                summaryText: finalPlan.summaryText,
+                coachTip: finalPlan.coachTip || `โฟกัส "${getShapeLabel(u.fitnessGoal.bodyShape)}" ควบคู่กับโปรตีน ${finalPlan.macros.protein}g/วัน`,
+                suggestedExercises: finalPlan.suggestedExercises,
+                mealPlan: finalPlan.mealPlan
+            };
+
+            const chatBox = document.getElementById('ai-chat-box');
+            if (chatBox && showFeedback) {
+                chatBox.innerHTML += `<div class="bg-emerald-100 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-100 p-3 rounded-2xl rounded-tl-none max-w-[85%]"><b>[${finalPlan.source} วิเคราะห์เป้าหมาย & รูปทรง]</b><br>${finalPlan.summaryText}</div>`;
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+
+            saveAllData();
+            refreshAllUI();
+            if (showFeedback) {
+                showToast(`✨ ${finalPlan.source} วิเคราะห์และปรับทุกหมวดเรียบร้อย!`);
+            }
+        }
+
+        function renderAIAdaptationBanner() {
+            const u = getUser();
+            const banner = document.getElementById('today-ai-plan-banner');
+            if (!banner) return;
+            if (!u?.aiAdaptation?.summaryText) {
+                banner.classList.add('hidden');
+                return;
+            }
+            banner.classList.remove('hidden');
+            banner.innerHTML = `
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-purple-700 dark:text-purple-300">✨ ${u.aiAdaptation.source} ปรับใช้ทุกหมวดแล้ว</span>
+                    <span class="text-[10px] text-slate-400">${u.aiAdaptation.updatedAt}</span>
+                </div>
+                <p class="text-slate-700 dark:text-slate-200 leading-relaxed">${u.aiAdaptation.summaryText}</p>
+            `;
+        }
+
+        function computeGoalProgress(u) {
+            ensureGoalInitialized(u);
+            const g = u.fitnessGoal;
+            const logs = u.weightLogs || [];
+            const currW = logs.length ? Number(logs[logs.length - 1].weight) : 68;
+            const startW = logs.length ? Number(logs[0].weight) : currW;
+            const hMeter = (u.goals?.height || 170) / 100;
+            const bmi = (currW / (hMeter * hMeter)).toFixed(1);
+            const bodySummary = `นน. ${currW} kg • สูง ${u.goals?.height || 170} cm • BMI ${bmi}`;
+
+            if (g.type === 'weight_loss' || g.type === 'muscle_gain' || g.type === 'recomp') {
+                const totalDist = Math.abs(startW - g.targetWeight);
+                const moved = Math.abs(startW - currW);
+                const pct = totalDist === 0 ? 100 : Math.max(0, Math.min(100, Math.round((moved / totalDist) * 100)));
+                const remDiff = Math.abs(currW - g.targetWeight).toFixed(1);
+                return {
+                    title: g.title,
+                    pct,
+                    statusText: `${bodySummary} • เหลืออีก ${remDiff} kg (เป้า ${g.targetWeight} kg / ${g.durationDays} วัน)`
+                };
+            }
+            if (g.type === 'strength') {
+                const matching = (u.overloadLogs || []).filter(l => !g.liftName || l.name.toLowerCase().includes(g.liftName.toLowerCase()));
+                const best = matching.reduce((m, l) => Math.max(m, l.est1RM || 0), 0);
+                const pct = Math.max(0, Math.min(100, Math.round((best / (g.target1RM || 1)) * 100)));
+                return {
+                    title: g.title,
+                    pct,
+                    statusText: `${bodySummary} • ${g.liftName} 1RM ${best}/${g.target1RM} kg`
+                };
+            }
+            const weekDone = getWeekCompletedCount(u.completedDates);
+            const target = g.targetDaysPerWeek || 4;
+            const pct = Math.max(0, Math.min(100, Math.round((weekDone / target) * 100)));
+            return {
+                title: g.title,
+                pct,
+                statusText: `${bodySummary} • สัปดาห์นี้ทำแล้ว ${weekDone}/${target} วัน (${g.durationDays} วัน)`
+            };
+        }
+
+        function renderGoalProgress() {
+            const u = getUser();
+            if (!u) return;
+            const info = computeGoalProgress(u);
+            const todayBox = document.getElementById('today-goal-summary');
+            if (todayBox) {
+                todayBox.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-extrabold text-slate-800 dark:text-slate-100">${info.title}</span>
+                        <span class="font-extrabold text-emerald-600">${info.pct}%</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${info.pct}%"></div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">${info.statusText}</p>
+                `;
+            }
+            const analyticsBox = document.getElementById('analytics-goal-detail');
+            if (analyticsBox) {
+                analyticsBox.innerHTML = `
+                    <p class="font-bold text-slate-800 dark:text-slate-100">${info.title} — <span class="text-emerald-600">${info.pct}%</span></p>
+                    <p class="text-slate-500">${info.statusText}</p>
+                `;
+            }
         }
 
         // --- AUTH & PROFILE MANAGEMENT ---
@@ -1275,6 +1973,7 @@
         function ensureTodayInitialized() {
             const u = getUser();
             const today = getTodayStr();
+            ensureGoalInitialized(u);
             if (!u.foodLogs) u.foodLogs = {};
             if (!u.foodLogs[today]) u.foodLogs[today] = [];
             if (!u.waterLogs) u.waterLogs = {};
@@ -1295,6 +1994,7 @@
             });
 
             if (tabName === 'analytics') {
+                renderGoalProgress();
                 renderWeightChart();
                 renderCalendar();
                 loadProgressPhotos();
@@ -1335,6 +2035,8 @@
         // --- REFRESH ALL UI SECTIONS ---
         function refreshAllUI() {
             refreshHeaderAndNeko();
+            renderGoalProgress();
+            renderAIAdaptationBanner();
             renderTodayHub();
             renderWorkoutTab();
             renderNutritionTab();
@@ -1453,6 +2155,7 @@
                 grantReward(15, 5, 'เช็กท่าฝึกสำเร็จ!');
             }
             saveAllData();
+            renderGoalProgress();
             renderTodayHub();
             renderWorkoutTab();
         }
@@ -1525,12 +2228,15 @@
             const u = getUser();
             const existingNames = new Set();
             Object.values(u.schedule || {}).forEach(d => (d.exercises || []).forEach(e => existingNames.add(e.name)));
-            const candidates = [
+            const aiList = u.aiAdaptation?.suggestedExercises || [];
+            const baseList = [
+                ...aiList,
                 { name: 'Bulgarian Split Squat', sets: 3, reps: '10 ครั้ง/ข้าง' },
                 { name: 'Incline Push Ups', sets: 3, reps: '15 ครั้ง' },
                 { name: 'Dead Bug', sets: 3, reps: '12 ครั้ง/ข้าง' },
                 { name: 'Dumbbell Hammer Curl', sets: 3, reps: '12 ครั้ง' }
-            ].filter(c => !existingNames.has(c.name)).slice(0, 3);
+            ];
+            const candidates = baseList.filter(c => !existingNames.has(c.name)).slice(0, 3);
 
             const box = document.getElementById('ai-suggested-exercises-box');
             const list = document.getElementById('ai-suggested-exercises-list');
@@ -1639,6 +2345,7 @@
             u.overloadLogs.unshift({ date: getTodayStr(), name, weight: w, reps: r, sets: s, est1RM, volume });
             saveAllData();
             closeModal('modal-overload-log');
+            renderGoalProgress();
             renderOverloadSection();
             grantReward(15, 5, `บันทึก 1RM: ${est1RM} kg`);
         }
@@ -1838,20 +2545,19 @@
         function renderMealPlanner() {
             const u = getUser();
             const cal = u.goals?.calories || 2000;
+            const pro = u.goals?.protein || 140;
+            const mp = u.aiAdaptation?.mealPlan || buildLocalAIAdaptation(u).mealPlan;
             document.getElementById('meal-planner-content').innerHTML = `
                 <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40">
-                    <p class="font-bold text-emerald-700 dark:text-emerald-300">แผนอาหารแนะนำ (${cal} kcal)</p>
-                    <p class="mt-1">🌅 <b>เช้า:</b> ไข่ต้ม 2 ฟอง + ขนมปังโฮลวีต 2 แผ่น + นมโปรตีน (420 kcal)</p>
-                    <p class="mt-1">☀️ <b>กลางวัน:</b> ข้าวไรซ์เบอร์รี่ + อกไก่ผัดพริกไทยดำ + ผักลวก (580 kcal)</p>
-                    <p class="mt-1">🌆 <b>เย็น:</b> ปลานึ่งมะนาว / สลัดทูน่า + ผลไม้หวานน้อย (480 kcal)</p>
+                    <p class="font-bold text-emerald-700 dark:text-emerald-300">แผนอาหารตามเป้า & รูปทรง (${cal} kcal • โปรตีน ${pro}g)</p>
+                    <p class="mt-1">🌅 <b>เช้า:</b> ${mp.breakfast}</p>
+                    <p class="mt-1">☀️ <b>กลางวัน:</b> ${mp.lunch}</p>
+                    <p class="mt-1">🌆 <b>เย็น:</b> ${mp.dinner}</p>
                 </div>
                 <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800">
                     <p class="font-bold mb-1">🛒 รายการวัตถุดิบจ่ายตลาด (Grocery List)</p>
                     <ul class="list-disc pl-4 space-y-1 text-slate-600 dark:text-slate-300">
-                        <li>อกไก่สด 1 กก. / ไข่ไก่ 1 แผง</li>
-                        <li>ข้าวกล้องหรือข้าวไรซ์เบอร์รี่</li>
-                        <li>บรอกโคลี, ผักสลัด, มะเขือเทศราชินี</li>
-                        <li>อัลมอนด์อบธรรมชาติ & กรีกโยเกิร์ต</li>
+                        ${(mp.groceries || []).map(item => `<li>${item}</li>`).join('')}
                     </ul>
                 </div>
             `;
@@ -1982,6 +2688,7 @@
 
             saveAllData();
             closeModal('modal-log-weight');
+            renderGoalProgress();
             renderWeightChart();
             grantReward(15, 5, 'บันทึกน้ำหนักตัว');
         }
@@ -2074,12 +2781,14 @@
         function prepareAndPrintPDF() {
             const u = getUser();
             const latestW = u.weightLogs[u.weightLogs.length - 1]?.weight || '--';
+            const goalInfo = computeGoalProgress(u);
             document.getElementById('print-report-area').innerHTML = `
                 <h1 class="text-2xl font-bold">รายงานสรุปผลสุขภาพ NekoFit Ultimate</h1>
                 <p>ผู้ใช้งาน: <b>${u.name}</b> | วันที่ออกรายงาน: ${getTodayStr()}</p>
                 <hr class="my-4">
+                <p><b>เป้าหมายปัจจุบัน:</b> ${goalInfo.title} (${goalInfo.pct}%) — ${goalInfo.statusText}</p>
                 <p><b>ระดับปัจจุบัน:</b> Level ${u.level} (${u.exp} EXP)</p>
-                <p><b>น้ำหนักล่าสุด:</b> ${latestW} kg | <b>เป้าหมายแคลอรี:</b> ${u.goals.calories} kcal/วัน</p>
+                <p><b>น้ำหนักล่าสุด:</b> ${latestW} kg | <b>ส่วนสูง:</b> ${u.goals?.height || 170} cm | <b>เป้าหมายแคลอรี:</b> ${u.goals.calories} kcal/วัน</p>
                 <p><b>จำนวนวันที่ออกกำลังกายสำเร็จ:</b> ${(u.completedDates || []).length} วัน</p>
             `;
             window.print();
@@ -2120,8 +2829,10 @@
             }
 
             if (!reply) {
-                if (text.includes('ลดพุง') || text.includes('ลดไขมัน')) {
-                    reply = 'การลดพุงให้ได้ผลดีที่สุดคือคุมแคลอรีให้ติดลบวันละ 300-400 kcal เน้นโปรตีนให้ถึง (ประมาณ 1.6-2g ต่อน้ำหนักตัว 1 กก.) คู่กับเวทเทรนนิ่งและเดินเร็ววันละ 30 นาทีครับ!';
+                if (text.includes('ลดพุง') || text.includes('ลดไขมัน') || text.includes('ลดน้ำหนัก')) {
+                    reply = 'การลดน้ำหนักให้ได้ผลดีที่สุดคือคุมแคลอรีให้ติดลบวันละ 300-400 kcal เน้นโปรตีนให้ถึง (ประมาณ 1.8-2.2g ต่อน้ำหนักตัว 1 กก.) คู่กับเวทเทรนนิ่งและเดินเร็ววันละ 30 นาทีครับ!';
+                } else if (text.includes('กระชับ') || text.includes('กล้าม')) {
+                    reply = 'หากเน้นกระชับสัดส่วนหรือสร้างกล้ามเนื้อ ให้โฟกัสโปรตีนให้ถึงเป้า เพิ่มแรงต้านในท่าหลักแบบ Progressive Overload และนอนให้เพียงพอครับ!';
                 } else if (text.includes('โปรตีน') || text.includes('กิน')) {
                     reply = `เป้าหมายโปรตีนของคุณคือ ${u.goals.protein}g/วัน แนะนำแบ่งทาน 3-4 มื้อ เช่น อกไก่ ไข่ต้ม ปลา เต้าหู้ หรือเวย์โปรตีนหลังฝึกครับ`;
                 } else {
