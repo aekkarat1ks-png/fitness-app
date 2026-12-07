@@ -3,6 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#10b981">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="NekoFit">
+    <link id="manifestLink" rel="manifest" href="">
+    <link id="appleIconLink" rel="apple-touch-icon" href="">
+    <link id="favIconLink" rel="icon" type="image/png" href="">
     <title>NekoFit Ultimate — Mobile Fitness & AI Companion</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,8 +44,8 @@
         .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 12px); }
         @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
         .animate-float { animation: float 3s ease-in-out infinite; }
-        @keyframes pulse-ring { 0% { transform: scale(0.95); opacity: 0.7; } 70% { transform: scale(1.1); opacity: 0; } 100% { transform: scale(0.95); opacity: 0; } }
-        .pulse-ring { animation: pulse-ring 2s infinite; }
+        @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+        .animate-slide-up { animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
         @media print {
             .no-print { display: none !important; }
             .print-only { display: block !important; }
@@ -101,7 +108,7 @@
             <div id="new-profile-form" class="hidden text-left space-y-3 mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
                 <div>
                     <label class="text-xs font-semibold text-slate-500">ชื่อเล่นของคุณ</label>
-                    <input type="text" id="new-user-name" placeholder="เช่น นนท์, มายด์" class="w-full mt-1 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    <input type="text" id="new-user-name" placeholder="เช่น บอม, นนท์, มายด์" class="w-full mt-1 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <div>
@@ -150,6 +157,9 @@
                         <span class="text-xs">🪙</span>
                         <span id="header-coins" class="text-xs font-extrabold text-amber-600 dark:text-amber-400">0</span>
                     </div>
+                    <button id="btn-install-app" onclick="triggerInstallApp()" class="hidden px-2.5 py-1.5 rounded-2xl bg-emerald-600 text-white text-[11px] font-bold shadow-sm">
+                        📲 ติดตั้ง
+                    </button>
                     <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm" title="สลับโหมดสี">
                         <span id="theme-icon">🌙</span>
                     </button>
@@ -190,7 +200,7 @@
                     <div class="absolute -right-4 -bottom-6 text-8xl opacity-15 pointer-events-none">💪</div>
                 </div>
 
-                <!-- Daily Checklist (Today's Exercises) -->
+                <!-- Daily Checklist (Today's Exercises with Demo Links) -->
                 <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
                     <div class="flex items-center justify-between mb-3">
                         <h3 class="font-bold text-sm flex items-center gap-2">
@@ -273,19 +283,22 @@
             </section>
 
             <!-- ===================================================== -->
-            <!-- TAB 2: WORKOUT (ตารางฝึก 7 วัน & เครื่องมือAI/Overload) -->
+            <!-- TAB 2: WORKOUT (ตารางฝึก 7 วัน, คลังท่า, AI & Overload) -->
             <!-- ===================================================== -->
             <section id="tab-workout" class="tab-content hidden space-y-4">
                 
                 <!-- Header + Tool Buttons (Drawer Triggers) -->
-                <div class="flex items-center justify-between">
+                <div class="flex items-center justify-between gap-2 flex-wrap">
                     <h2 class="text-lg font-extrabold">ตารางฝึก 7 วัน</h2>
                     <div class="flex gap-1.5">
+                        <button onclick="openModal('modal-exercise-library')" class="px-3 py-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold flex items-center gap-1">
+                            📚 คลังท่า & แนะนำ
+                        </button>
                         <button onclick="openModal('modal-ai-planner')" class="px-3 py-1.5 rounded-xl bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center gap-1">
                             ✨ AI จัดตาราง
                         </button>
                         <button onclick="openModal('modal-video-analyzer')" class="px-3 py-1.5 rounded-xl bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-300 text-xs font-bold flex items-center gap-1">
-                            🎥 เช็กท่าฝึก
+                            🎥 เช็กท่า
                         </button>
                     </div>
                 </div>
@@ -346,7 +359,6 @@
 
                 <!-- SUB 3A: NUTRITION & SMART MEAL PLANNER -->
                 <div id="fuel-sub-nutrition" class="space-y-4">
-                    <!-- Macro Summary Card -->
                     <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
                         <div class="flex items-center justify-between mb-3">
                             <div>
@@ -372,7 +384,6 @@
                             </div>
                         </div>
 
-                        <!-- Action Buttons -->
                         <div class="grid grid-cols-2 gap-2 mt-3">
                             <button onclick="openModal('modal-add-food')" class="py-2.5 rounded-2xl bg-emerald-600 text-white text-xs font-bold shadow-md shadow-emerald-600/20">
                                 + บันทึกมื้ออาหาร
@@ -383,7 +394,6 @@
                         </div>
                     </div>
 
-                    <!-- Today's Food Log -->
                     <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800">
                         <h4 class="font-bold text-sm mb-3">รายการอาหารที่ทานวันนี้</h4>
                         <div id="food-log-list" class="space-y-2"></div>
@@ -415,7 +425,6 @@
 
                 <!-- SUB 3C: RECOVERY & BREATHING -->
                 <div id="fuel-sub-recovery" class="hidden space-y-4">
-                    <!-- Readiness Check-in -->
                     <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 shadow-sm border border-slate-100 dark:border-slate-800 space-y-3">
                         <div class="flex items-center justify-between">
                             <h3 class="font-bold text-sm">🔋 เช็กความพร้อมร่างกาย (Readiness)</h3>
@@ -438,7 +447,6 @@
                         </p>
                     </div>
 
-                    <!-- Guided Breathing Timer -->
                     <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 text-center">
                         <h3 class="font-bold text-sm mb-1">🌬️ ฝึกหายใจลดความเครียด</h3>
                         <p class="text-xs text-slate-400 mb-4">เลือกเทคนิค Box Breathing (4-4-4-4) หรือ 4-7-8</p>
@@ -483,7 +491,6 @@
                         </button>
                     </div>
 
-                    <!-- Responsive SVG Weight Chart -->
                     <div class="w-full h-40 bg-slate-50 dark:bg-slate-800/50 rounded-2xl p-2 flex items-center justify-center">
                         <svg id="weight-svg-chart" class="w-full h-full overflow-visible"></svg>
                     </div>
@@ -646,6 +653,7 @@
             <span id="live-ex-counter" class="text-xs font-bold px-3 py-1 rounded-full bg-slate-800 text-slate-300">ท่าที่ 1 / 5</span>
             <h1 id="live-ex-name" class="text-3xl font-extrabold tracking-tight">Push Ups</h1>
             <p id="live-ex-target" class="text-base text-emerald-400 font-bold">3 เซต × 12 ครั้ง</p>
+            <div id="live-ex-demo" class="flex justify-center gap-2 pt-1"></div>
 
             <!-- Rest Timer Display -->
             <div class="w-44 h-44 mx-auto rounded-full border-4 border-emerald-500/40 bg-slate-900 flex flex-col items-center justify-center">
@@ -697,6 +705,28 @@
                     <p class="font-bold text-xs mt-1">บันทึกสถิติยกเวท</p>
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- Modal: Exercise Library & AI Suggestions -->
+    <div id="modal-exercise-library" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 no-print" onclick="if(event.target===this) closeModal('modal-exercise-library')">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-md space-y-3 max-h-[85vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base">📚 คลังท่า & AI แนะนำท่า</h3>
+                <button onclick="closeModal('modal-exercise-library')" class="text-xs font-bold text-slate-400">ปิด</button>
+            </div>
+
+            <div class="flex gap-2">
+                <input type="text" id="lib-search-input" oninput="renderExerciseLibrary()" placeholder="ค้นหาท่า เช่น Squat, Row, Plank..." class="flex-1 px-3.5 py-2 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs">
+                <button onclick="suggestExercisesFromCoach()" class="px-3 py-2 rounded-2xl bg-purple-600 text-white text-xs font-bold shrink-0">✨ AI แนะนำ</button>
+            </div>
+
+            <div id="ai-suggested-exercises-box" class="hidden space-y-2 p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200/60 dark:border-purple-800/40">
+                <p class="text-[11px] font-bold text-purple-700 dark:text-purple-300">✨ ท่าแนะนำเพิ่มเติมสำหรับคุณ (กด + เพื่อเพิ่มเข้าวันนี้)</p>
+                <div id="ai-suggested-exercises-list" class="space-y-1.5"></div>
+            </div>
+
+            <div id="exercise-library-list" class="space-y-2"></div>
         </div>
     </div>
 
@@ -865,7 +895,7 @@
     <!-- JAVASCRIPT APPLICATION LOGIC                              -->
     <!-- ========================================================= -->
     <script>
-        // --- STORAGE KEYS (100% COMPATIBLE WITH EXISTING DATA) ---
+        // --- STORAGE KEYS (100% COMPATIBLE WITH EXISTING DATA + LEGACY MIGRATION) ---
         const STORAGE_USERS_KEY = 'nekofit_users_v1';
         const STORAGE_ACTIVE_USER = 'nekofit_active_user_v1';
         const STORAGE_SNAPSHOT_KEY = 'nekofit_auto_snapshot_v1';
@@ -880,6 +910,17 @@
             5: { focus: 'Full Body HIIT', exercises: [{ name: 'Burpees', sets: 3, reps: '10 ครั้ง', done: false }, { name: 'Squat Jumps', sets: 3, reps: '12 ครั้ง', done: false }, { name: 'Russian Twists', sets: 3, reps: '20 ครั้ง', done: false }] },
             6: { focus: 'Mobility & Yoga Flow', exercises: [{ name: 'Cat-Cow & Cobra Stretch', sets: 2, reps: '5 นาที', done: false }, { name: 'เดินสวนสาธารณะ', sets: 1, reps: '40 นาที', done: false }] }
         };
+
+        const EXERCISE_LIBRARY = [
+            { name: 'Bodyweight Squat', category: 'ขา & ก้น', sets: 4, reps: '15 ครั้ง', tip: 'ทิ้งสะโพกไปด้านหลัง เข่าไม่เลยปลายเท้ามากเกินไป' },
+            { name: 'Dumbbell Goblet Squat', category: 'ขา & ก้น', sets: 3, reps: '12 ครั้ง', tip: 'ประคองดัมเบลชิดอก รักษาลำตัวตั้งตรง' },
+            { name: 'Push Ups (วิดพื้น)', category: 'อก & แขน', sets: 3, reps: '12 ครั้ง', tip: 'ลำตัวเป็นเส้นตรง เกร็งแกนกลางลำตัวตลอดเวลา' },
+            { name: 'Dumbbell Floor Press', category: 'อก & แขน', sets: 3, reps: '10-12 ครั้ง', tip: 'ดันดัมเบลขึ้นตรง ไม่กางศอกตั้งฉาก 90 องศา' },
+            { name: 'One-Arm Dumbbell Row', category: 'หลัง', sets: 3, reps: '12 ครั้ง/ข้าง', tip: 'ดึงข้อศอกไปด้านหลัง บีบสะบักเข้าหากัน' },
+            { name: 'Seated Dumbbell Shoulder Press', category: 'ไหล่', sets: 3, reps: '12 ครั้ง', tip: 'นั่งหลังพิงตรง ดันดัมเบลขึ้นเหนือศีรษะอย่างควบคุม' },
+            { name: 'Forearm Plank', category: 'หน้าท้อง', sets: 3, reps: '45 วินาที', tip: 'ไม่แอ่นหลังล่างหรือยกสะโพกสูงเกินไป' },
+            { name: 'Glute Bridge', category: 'ก้น & หลังล่าง', sets: 3, reps: '15 ครั้ง', tip: 'บีบกล้ามเนื้อก้นค้างไว้ 1-2 วินาทีด้านบน' }
+        ];
 
         const NEKO_SHOP_ITEMS = [
             { id: 'cat_default', icon: '🐱', name: 'แมวส้มคลาสสิก', price: 0 },
@@ -900,6 +941,75 @@
         let liveExIndex = 0;
         let liveDayIndex = new Date().getDay();
         let breathInterval = null;
+        let deferredInstallPrompt = null;
+
+        // --- PWA ICON & MANIFEST SETUP ---
+        (function setupPWA() {
+            try {
+                const canvas = document.createElement('canvas');
+                canvas.width = 512;
+                canvas.height = 512;
+                const ctx = canvas.getContext('2d');
+                const grad = ctx.createLinearGradient(0, 0, 512, 512);
+                grad.addColorStop(0, '#10b981');
+                grad.addColorStop(1, '#0d9488');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.roundRect(0, 0, 512, 512, 110);
+                ctx.fill();
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = 'bold 230px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('🐱', 256, 272);
+
+                const iconUrl = canvas.toDataURL('image/png');
+                document.getElementById('appleIconLink').href = iconUrl;
+                document.getElementById('favIconLink').href = iconUrl;
+
+                if (location.protocol.startsWith('http')) {
+                    const manifest = {
+                        name: 'NekoFit Ultimate',
+                        short_name: 'NekoFit',
+                        start_url: location.href,
+                        display: 'standalone',
+                        background_color: '#0f172a',
+                        theme_color: '#10b981',
+                        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/png' }]
+                    };
+                    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                    document.getElementById('manifestLink').href = URL.createObjectURL(blob);
+                }
+            } catch (e) {}
+        })();
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('btn-install-app');
+            if (btn) btn.classList.remove('hidden');
+        });
+
+        async function triggerInstallApp() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            await deferredInstallPrompt.userChoice;
+            deferredInstallPrompt = null;
+            document.getElementById('btn-install-app').classList.add('hidden');
+        }
+
+        // --- DEMO LINK HELPER ---
+        function buildDemoLinksHTML(exName) {
+            const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(exName + ' exercise proper form')}`;
+            const mwUrl = `https://musclewiki.com/search?search=${encodeURIComponent(exName)}`;
+            return `
+                <div class="flex items-center gap-2 mt-1.5" onclick="event.stopPropagation()">
+                    <a href="${ytUrl}" target="_blank" rel="noopener" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-300">▶ วิดีโอสาธิต</a>
+                    <a href="${mwUrl}" target="_blank" rel="noopener" class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/50 text-sky-600 dark:text-sky-300">↗ ภาพท่าทาง</a>
+                </div>
+            `;
+        }
 
         // --- INDEXEDDB FOR PROGRESS PHOTOS ---
         let dbInstance = null;
@@ -962,6 +1072,7 @@
             m.classList.remove('hidden');
             m.classList.add('flex');
             if (id === 'modal-meal-planner') renderMealPlanner();
+            if (id === 'modal-exercise-library') renderExerciseLibrary();
         }
         function closeModal(id) {
             const m = document.getElementById(id);
@@ -971,7 +1082,11 @@
 
         // --- DATA INITIALIZATION & MIGRATION ---
         function getTodayStr() {
-            return new Date().toISOString().split('T')[0];
+            const d = new Date();
+            const y = d.getFullYear();
+            const m = String(d.getMonth() + 1).padStart(2, '0');
+            const day = String(d.getDate()).padStart(2, '0');
+            return `${y}-${m}-${day}`;
         }
 
         function createDefaultUserData(name, avatar = '🐱', pin = '') {
@@ -983,7 +1098,7 @@
                 exp: 30,
                 level: 1,
                 coins: 50,
-                equippedSkin: '🐱',
+                equippedSkin: avatar || '🐱',
                 ownedSkins: ['cat_default'],
                 goals: { calories: 2000, protein: 140, carbs: 220, fat: 60, height: 170 },
                 schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
@@ -997,7 +1112,53 @@
             };
         }
 
+        function migrateLegacyProfilesIfNeeded() {
+            const existingRaw = localStorage.getItem(STORAGE_USERS_KEY);
+            if (existingRaw) return;
+            const legacyListRaw = localStorage.getItem('fit_users_list');
+            if (!legacyListRaw) return;
+            try {
+                const legacyUsers = JSON.parse(legacyListRaw);
+                if (!Array.isArray(legacyUsers) || legacyUsers.length === 0) return;
+                const migrated = {};
+                legacyUsers.forEach(lu => {
+                    const uid = lu.id || ('u_' + Date.now());
+                    const wList = JSON.parse(localStorage.getItem(`fit_${uid}_weights`) || '[]');
+                    const nGoals = JSON.parse(localStorage.getItem(`fit_${uid}_nutri_goals`) || '{"cal":2000,"pro":140}');
+                    const aiKey = localStorage.getItem(`fit_${uid}_gemini_api_key`) || '';
+                    migrated[uid] = {
+                        id: uid,
+                        name: lu.name || 'User',
+                        avatar: '🐱',
+                        pin: lu.pin || '',
+                        exp: 30,
+                        level: 1,
+                        coins: 50,
+                        equippedSkin: '🐱',
+                        ownedSkins: ['cat_default'],
+                        goals: {
+                            calories: Number(nGoals.cal) || 2000,
+                            protein: Number(nGoals.pro) || 140,
+                            carbs: 220,
+                            fat: 60,
+                            height: Number(lu.height) || 170
+                        },
+                        schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
+                        foodLogs: {},
+                        waterLogs: {},
+                        weightLogs: wList.length ? wList : [{ date: getTodayStr(), weight: Number(lu.startWeight) || 70 }],
+                        overloadLogs: [],
+                        completedDates: [],
+                        ifState: { active: false, startTime: null, targetHours: 16 },
+                        apiKey: aiKey
+                    };
+                });
+                localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(migrated));
+            } catch (e) {}
+        }
+
         function loadAllData() {
+            migrateLegacyProfilesIfNeeded();
             try {
                 const raw = localStorage.getItem(STORAGE_USERS_KEY);
                 users = raw ? JSON.parse(raw) : {};
@@ -1199,7 +1360,6 @@
             document.getElementById('neko-exp-bar').style.width = `${pct}%`;
             document.getElementById('today-exp-text').textContent = `EXP ${u.exp || 0}/${reqExp}`;
 
-            // Shop
             const shopGrid = document.getElementById('neko-shop-grid');
             shopGrid.innerHTML = '';
             NEKO_SHOP_ITEMS.forEach(item => {
@@ -1255,25 +1415,25 @@
             } else {
                 dayPlan.exercises.forEach((ex, idx) => {
                     const row = document.createElement('div');
-                    row.className = `flex items-center justify-between p-3 rounded-2xl border transition cursor-pointer ${ex.done ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50' : 'bg-slate-50 dark:bg-slate-800/60 border-transparent'}`;
+                    row.className = `flex items-start justify-between p-3 rounded-2xl border transition cursor-pointer ${ex.done ? 'bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/50' : 'bg-slate-50 dark:bg-slate-800/60 border-transparent'}`;
                     row.innerHTML = `
-                        <div class="flex items-center gap-3">
-                            <div class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${ex.done ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300 dark:border-slate-600'}">
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 mt-0.5 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${ex.done ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300 dark:border-slate-600'}">
                                 ${ex.done ? '✓' : ''}
                             </div>
                             <div>
                                 <p class="text-xs font-bold ${ex.done ? 'line-through text-slate-400' : ''}">${ex.name}</p>
                                 <p class="text-[11px] text-slate-400">${ex.sets} เซต × ${ex.reps}</p>
+                                ${buildDemoLinksHTML(ex.name)}
                             </div>
                         </div>
-                        <span class="text-[10px] font-bold text-emerald-600">${ex.done ? 'สำเร็จ' : 'แตะเช็ก'}</span>
+                        <span class="text-[10px] font-bold text-emerald-600 shrink-0">${ex.done ? 'สำเร็จ' : 'แตะเช็ก'}</span>
                     `;
                     row.onclick = () => toggleExerciseDone(dayIdx, idx);
                     list.appendChild(row);
                 });
             }
 
-            // Water
             const today = getTodayStr();
             const water = u.waterLogs[today] || 0;
             const waterPct = Math.min(100, Math.round((water / 2500) * 100));
@@ -1306,7 +1466,7 @@
             renderTodayHub();
         }
 
-        // --- TAB 2: WORKOUT 7-DAY SCHEDULE & OVERLOAD ---
+        // --- TAB 2: WORKOUT 7-DAY SCHEDULE, LIBRARY & OVERLOAD ---
         function renderWorkoutTab() {
             const u = getUser();
             const pills = document.getElementById('workout-day-pills');
@@ -1327,16 +1487,73 @@
             container.innerHTML = '';
             plan.exercises.forEach((ex, idx) => {
                 const item = document.createElement('div');
-                item.className = 'flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60';
+                item.className = 'flex items-start justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60';
                 item.innerHTML = `
                     <div>
                         <p class="text-xs font-bold">${ex.name}</p>
                         <p class="text-[11px] text-slate-400">${ex.sets} เซต × ${ex.reps}</p>
+                        ${buildDemoLinksHTML(ex.name)}
                     </div>
                     <button onclick="deleteExercise(${selectedWorkoutDay}, ${idx})" class="text-xs text-rose-500 font-bold px-2 py-1">ลบ</button>
                 `;
                 container.appendChild(item);
             });
+        }
+
+        function renderExerciseLibrary() {
+            const q = (document.getElementById('lib-search-input')?.value || '').trim().toLowerCase();
+            const list = document.getElementById('exercise-library-list');
+            const filtered = EXERCISE_LIBRARY.filter(x =>
+                !q || x.name.toLowerCase().includes(q) || x.category.toLowerCase().includes(q)
+            );
+            list.innerHTML = filtered.map(ex => `
+                <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/70 flex items-start justify-between gap-2">
+                    <div>
+                        <div class="flex items-center gap-1.5">
+                            <p class="text-xs font-bold">${ex.name}</p>
+                            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 font-bold">${ex.category}</span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-0.5">${ex.sets} เซต × ${ex.reps} • ${ex.tip}</p>
+                        ${buildDemoLinksHTML(ex.name)}
+                    </div>
+                    <button onclick='addExerciseToCurrentDay(${JSON.stringify(ex.name)}, ${ex.sets}, ${JSON.stringify(ex.reps)})' class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">+ เพิ่ม</button>
+                </div>
+            `).join('') || `<p class="text-xs text-slate-400 text-center py-4">ไม่พบท่าที่ค้นหา</p>`;
+        }
+
+        function suggestExercisesFromCoach() {
+            const u = getUser();
+            const existingNames = new Set();
+            Object.values(u.schedule || {}).forEach(d => (d.exercises || []).forEach(e => existingNames.add(e.name)));
+            const candidates = [
+                { name: 'Bulgarian Split Squat', sets: 3, reps: '10 ครั้ง/ข้าง' },
+                { name: 'Incline Push Ups', sets: 3, reps: '15 ครั้ง' },
+                { name: 'Dead Bug', sets: 3, reps: '12 ครั้ง/ข้าง' },
+                { name: 'Dumbbell Hammer Curl', sets: 3, reps: '12 ครั้ง' }
+            ].filter(c => !existingNames.has(c.name)).slice(0, 3);
+
+            const box = document.getElementById('ai-suggested-exercises-box');
+            const list = document.getElementById('ai-suggested-exercises-list');
+            box.classList.remove('hidden');
+            list.innerHTML = (candidates.length ? candidates : [{ name: 'Farmer Walk', sets: 3, reps: '30 วินาที' }]).map(c => `
+                <div class="flex items-center justify-between bg-white dark:bg-slate-900 p-2.5 rounded-xl">
+                    <div>
+                        <p class="text-xs font-bold">${c.name}</p>
+                        <p class="text-[10px] text-slate-400">${c.sets} เซต × ${c.reps}</p>
+                    </div>
+                    <button onclick='addExerciseToCurrentDay(${JSON.stringify(c.name)}, ${c.sets}, ${JSON.stringify(c.reps)})' class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[11px] font-bold">+ ใส่ตาราง</button>
+                </div>
+            `).join('');
+        }
+
+        function addExerciseToCurrentDay(name, sets, reps) {
+            const u = getUser();
+            if (!u.schedule[selectedWorkoutDay]) u.schedule[selectedWorkoutDay] = { focus: 'Custom Workout', exercises: [] };
+            u.schedule[selectedWorkoutDay].exercises.push({ name, sets, reps, done: false });
+            saveAllData();
+            renderTodayHub();
+            renderWorkoutTab();
+            showToast(`เพิ่ม "${name}" เข้าวัน${DAYS_TH[selectedWorkoutDay]}แล้ว`);
         }
 
         function updateDayFocus() {
@@ -1414,7 +1631,6 @@
             const s = parseInt(document.getElementById('ol-sets').value) || 1;
             if (!name || w <= 0 || r <= 0) return showToast('กรุณากรอกข้อมูลให้ครบ', 'error');
 
-            // Epley 1RM Formula
             const est1RM = Math.round(w * (1 + r / 30));
             const volume = Math.round(w * r * s);
 
@@ -1472,6 +1688,7 @@
             document.getElementById('live-ex-counter').textContent = `ท่าที่ ${liveExIndex + 1} / ${plan.exercises.length}`;
             document.getElementById('live-ex-name').textContent = ex.name;
             document.getElementById('live-ex-target').textContent = `${ex.sets} เซต × ${ex.reps}`;
+            document.getElementById('live-ex-demo').innerHTML = buildDemoLinksHTML(ex.name);
         }
 
         function startLiveRest(seconds) {
@@ -1531,13 +1748,11 @@
             const totC = logs.reduce((s, f) => s + (f.c || 0), 0);
             const totF = logs.reduce((s, f) => s + (f.f || 0), 0);
 
-            // Today Hub sync
             document.getElementById('today-cal-val').textContent = totCal;
             document.getElementById('today-cal-goal').textContent = `/ ${goals.calories}`;
             document.getElementById('today-cal-bar').style.width = `${Math.min(100, (totCal / goals.calories) * 100)}%`;
             document.getElementById('today-protein-text').textContent = `โปรตีน: ${totP} / ${goals.protein}g`;
 
-            // Fuel tab sync
             const rem = goals.calories - totCal;
             document.getElementById('fuel-cal-remaining').textContent = `${rem.toLocaleString()} kcal`;
             document.getElementById('macro-p-text').textContent = `${totP}/${goals.protein}g`;
@@ -1905,7 +2120,6 @@
             }
 
             if (!reply) {
-                // Smart Offline Fallback Responses
                 if (text.includes('ลดพุง') || text.includes('ลดไขมัน')) {
                     reply = 'การลดพุงให้ได้ผลดีที่สุดคือคุมแคลอรีให้ติดลบวันละ 300-400 kcal เน้นโปรตีนให้ถึง (ประมาณ 1.6-2g ต่อน้ำหนักตัว 1 กก.) คู่กับเวทเทรนนิ่งและเดินเร็ววันละ 30 นาทีครับ!';
                 } else if (text.includes('โปรตีน') || text.includes('กิน')) {
