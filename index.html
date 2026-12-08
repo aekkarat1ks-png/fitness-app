@@ -889,29 +889,85 @@
         </div>
     </div>
 
-    <!-- Modal: AI 7-Day Workout Generator -->
+    <!-- Modal: AI 7-Day Workout Generator (Enhanced Multi-Option + Custom Prompt) -->
     <div id="modal-ai-planner" class="modal-backdrop fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 no-print" onclick="if(event.target===this) closeModal('modal-ai-planner')">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-sm space-y-3">
-            <h3 class="font-extrabold text-base">✨ AI สร้างตารางฝึก 7 วันอัตโนมัติ</h3>
-            <div>
-                <label class="text-xs text-slate-400 font-bold">เป้าหมายหลัก</label>
-                <select id="ai-plan-goal" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
-                    <option value="fatloss">ลดไขมัน & กระชับสัดส่วน</option>
-                    <option value="muscle">สร้างกล้ามเนื้อ (Hypertrophy)</option>
-                    <option value="strength">เพิ่มพละกำลัง (Strength)</option>
-                </select>
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-md space-y-3 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <h3 class="font-extrabold text-base">✨ AI สร้างตารางฝึก 7 วันอัตโนมัติ</h3>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-300">Smart Planner</span>
             </div>
-            <div>
-                <label class="text-xs text-slate-400 font-bold">อุปกรณ์ที่มี</label>
-                <select id="ai-plan-equip" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm">
-                    <option value="bodyweight">ไม่ใช้อุปกรณ์ (Bodyweight ที่บ้าน)</option>
-                    <option value="dumbbell">ดัมเบล (Home Gym)</option>
-                    <option value="fullgym">ฟิตเนสครบวงจร (Full Gym)</option>
-                </select>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">เป้าหมายหลัก</label>
+                    <select id="ai-plan-goal" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                        <option value="fatloss">🔥 ลดไขมัน & กระชับสัดส่วน</option>
+                        <option value="muscle">💪 สร้างกล้ามเนื้อ (Hypertrophy)</option>
+                        <option value="strength">🏋️ เพิ่มพละกำลัง (Strength)</option>
+                        <option value="endurance">🏃 เพิ่มความอึด & คาร์ดิโอ</option>
+                        <option value="mobility">🧘 ฟื้นฟู & ยืดหยุ่นร่างกาย</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">ระดับประสบการณ์</label>
+                    <select id="ai-plan-level" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                        <option value="beginner">🌱 มือใหม่ (Beginner)</option>
+                        <option value="intermediate" selected>⚡ ปานกลาง (Intermediate)</option>
+                        <option value="advanced">🔥 ขั้นสูง (Advanced)</option>
+                    </select>
+                </div>
             </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">จำนวนวันที่ฝึก / สัปดาห์</label>
+                    <select id="ai-plan-days" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                        <option value="3">3 วัน / สัปดาห์ (พัก 4 วัน)</option>
+                        <option value="4" selected>4 วัน / สัปดาห์ (พัก 3 วัน)</option>
+                        <option value="5">5 วัน / สัปดาห์ (พัก 2 วัน)</option>
+                        <option value="6">6 วัน / สัปดาห์ (พัก 1 วัน)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">เวลาฝึกต่อวัน</label>
+                    <select id="ai-plan-duration" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                        <option value="20">⏱️ 20 นาที (กระชับเร่งด่วน)</option>
+                        <option value="35" selected>⏱️ 35-45 นาที (มาตรฐาน)</option>
+                        <option value="60">⏱️ 60 นาที (จัดเต็ม)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">อุปกรณ์ที่มี</label>
+                    <select id="ai-plan-equip" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                        <option value="bodyweight">ไม่ใช้อุปกรณ์ (Bodyweight)</option>
+                        <option value="dumbbell">ดัมเบล (Home Gym)</option>
+                        <option value="band">ยางยืด (Resistance Band)</option>
+                        <option value="pullup_db">บาร์โหน + ดัมเบล</option>
+                        <option value="fullgym">ฟิตเนสครบวงจร (Full Gym)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs text-slate-400 font-bold">รูปแบบตาราง (Split)</label>
+                    <select id="ai-plan-split" class="w-full mt-1 px-3 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">
+                        <option value="auto">🤖 AI เลือกให้เหมาะสุด</option>
+                        <option value="fullbody">Full Body ทั่วร่าง</option>
+                        <option value="upper_lower">Upper / Lower (บน-ล่าง)</option>
+                        <option value="ppl">Push / Pull / Legs</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="text-xs text-slate-400 font-bold">💬 ความต้องการเพิ่มเติม / ข้อจำกัดร่างกาย (พิมพ์ได้ตามต้องการ)</label>
+                <textarea id="ai-plan-custom-notes" rows="3" placeholder="เช่น อยากเน้นหน้าท้องล่างและไหล่ ไม่เอากระโดดเพราะปวดเข่า หรือขอท่าเล่นในห้องคอนโดเงียบๆ..." class="w-full mt-1 px-3.5 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+            </div>
+
             <div class="flex gap-2 pt-2">
                 <button onclick="closeModal('modal-ai-planner')" class="flex-1 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">ปิด</button>
-                <button onclick="generateAIWorkoutPlan()" class="flex-1 py-2.5 rounded-2xl bg-purple-600 text-white text-xs font-bold">สร้างตารางทันที</button>
+                <button id="btn-generate-ai-plan" onclick="generateAIWorkoutPlan()" class="flex-1 py-2.5 rounded-2xl bg-purple-600 text-white text-xs font-bold shadow-lg shadow-purple-600/30">✨ สร้างตารางทันที</button>
             </div>
         </div>
     </div>
@@ -1377,7 +1433,6 @@
 
             const currW = parseFloat(document.getElementById('goal-current-weight')?.value) || 68;
             const targetInput = document.getElementById('goal-target-weight');
-            const deltaInput = document.getElementById('goal-delta-weight');
             const deltaLabel = document.getElementById('goal-delta-weight-label');
 
             if (type === 'weight_loss') {
@@ -1757,9 +1812,7 @@ ${JSON.stringify(payload)}
                             coachTip: parsed.coachTip || ''
                         };
                     }
-                } catch (e) {
-                    // Fallback seamlessly to local AI adaptation
-                }
+                } catch (e) {}
             }
 
             u.goals = {
@@ -2293,25 +2346,193 @@ ${JSON.stringify(payload)}
             renderWorkoutTab();
         }
 
-        function generateAIWorkoutPlan() {
+        // --- ENHANCED AI 7-DAY WORKOUT PLANNER ---
+        async function generateAIWorkoutPlan() {
             const goal = document.getElementById('ai-plan-goal').value;
+            const level = document.getElementById('ai-plan-level').value;
+            const daysPerWeek = parseInt(document.getElementById('ai-plan-days').value) || 4;
+            const duration = parseInt(document.getElementById('ai-plan-duration').value) || 35;
             const equip = document.getElementById('ai-plan-equip').value;
+            const split = document.getElementById('ai-plan-split').value;
+            const customNotes = document.getElementById('ai-plan-custom-notes').value.trim();
+
             const u = getUser();
+            const btn = document.getElementById('btn-generate-ai-plan');
+            const origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = '⏳ AI กำลังจัดตาราง...';
 
-            const prefix = equip === 'dumbbell' ? 'Dumbbell ' : equip === 'fullgym' ? 'Machine/Barbell ' : '';
-            const repsTarget = goal === 'strength' ? '6-8 ครั้ง' : goal === 'muscle' ? '10-12 ครั้ง' : '15-20 ครั้ง';
+            // 1. Try Gemini API if user configured an API key
+            if (u.apiKey) {
+                try {
+                    const prompt = `คุณคือเทรนเนอร์ฟิตเนสมืออาชีพ สร้างตารางออกกำลังกาย 7 วัน (วัน 0=อาทิตย์ ถึง 6=เสาร์) ตามเงื่อนไขนี้:
+- เป้าหมาย: ${goal}
+- ระดับประสบการณ์: ${level}
+- จำนวนวันฝึกต่อสัปดาห์: ${daysPerWeek} วัน (วันที่เหลือให้เป็น Rest / Active Recovery)
+- เวลาต่อครั้ง: ${duration} นาที
+- อุปกรณ์ที่มี: ${equip}
+- รูปแบบตาราง (Split): ${split}
+- ความต้องการพิเศษ/ข้อจำกัดร่างกาย: ${customNotes || 'ไม่มี'}
 
-            u.schedule[1] = { focus: 'Push (อก / ไหล่ / หลังแขน)', exercises: [{ name: `${prefix}Chest Press / Push Up`, sets: 4, reps: repsTarget, done: false }, { name: `${prefix}Shoulder Press`, sets: 3, reps: repsTarget, done: false }, { name: 'Tricep Dips', sets: 3, reps: '12 ครั้ง', done: false }] };
-            u.schedule[2] = { focus: 'Pull (หลัง / หน้าแขน)', exercises: [{ name: `${prefix}Row`, sets: 4, reps: repsTarget, done: false }, { name: 'Superman / Lat Pulldown', sets: 3, reps: repsTarget, done: false }, { name: `${prefix}Bicep Curl`, sets: 3, reps: '12 ครั้ง', done: false }] };
-            u.schedule[3] = { focus: 'Core & HIIT Cardio', exercises: [{ name: 'Burpees / High Knees', sets: 4, reps: '40 วินาที', done: false }, { name: 'Plank', sets: 3, reps: '60 วินาที', done: false }] };
-            u.schedule[4] = { focus: 'Legs & Glutes (ขา / ก้น)', exercises: [{ name: `${prefix}Squat`, sets: 4, reps: repsTarget, done: false }, { name: `${prefix}Lunges`, sets: 3, reps: '12 ครั้ง/ข้าง', done: false }, { name: 'Calf Raises', sets: 3, reps: '20 ครั้ง', done: false }] };
-            u.schedule[5] = { focus: 'Full Body Metabolic', exercises: [{ name: 'Mountain Climbers', sets: 3, reps: '45 วินาที', done: false }, { name: `${prefix}Thrusters`, sets: 3, reps: '12 ครั้ง', done: false }] };
+ตอบกลับเป็น JSON Object เท่านั้น (ไม่มี markdown \`\`\`) โดยมี key "0" ถึง "6":
+{"0":{"focus":"ชื่อโฟกัสวันอาทิตย์","exercises":[{"name":"ชื่อท่า","sets":3,"reps":"12 ครั้ง"}]},"1":{...},...,"6":{...}}`;
+
+                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${u.apiKey}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+                    });
+                    const data = await res.json();
+                    const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+                    const cleaned = rawText.replace(/```json|```/g, '').trim();
+                    const parsed = JSON.parse(cleaned);
+
+                    if (parsed && parsed['1'] && Array.isArray(parsed['1'].exercises)) {
+                        for (let d = 0; d <= 6; d++) {
+                            const dayData = parsed[String(d)] || { focus: 'Rest & Recovery', exercises: [] };
+                            u.schedule[d] = {
+                                focus: dayData.focus || 'Workout',
+                                exercises: (dayData.exercises || []).map(ex => ({
+                                    name: ex.name,
+                                    sets: Number(ex.sets) || 3,
+                                    reps: String(ex.reps || '12 ครั้ง'),
+                                    done: false
+                                }))
+                            };
+                        }
+                        saveAllData();
+                        btn.disabled = false;
+                        btn.textContent = origText;
+                        closeModal('modal-ai-planner');
+                        renderTodayHub();
+                        renderWorkoutTab();
+                        showToast('✨ Gemini AI สร้างตาราง 7 วันตามความต้องการแล้ว!');
+                        return;
+                    }
+                } catch (e) {
+                    // Fallback seamlessly to smart offline generator
+                }
+            }
+
+            // 2. Smart Offline Rule-Based Generator (Handles all options + customNotes)
+            const prefix = equip === 'dumbbell' ? 'Dumbbell '
+                : equip === 'band' ? 'Band '
+                : equip === 'pullup_db' ? 'DB/Pull-up '
+                : equip === 'fullgym' ? 'Gym '
+                : '';
+
+            const setsBase = level === 'beginner' ? 3 : level === 'advanced' ? 4 : 3;
+            const repsTarget = goal === 'strength' ? '6-8 ครั้ง'
+                : goal === 'muscle' ? '10-12 ครั้ง'
+                : goal === 'endurance' ? '18-20 ครั้ง'
+                : goal === 'mobility' ? '45 วินาที (ช้าๆ)'
+                : '15 ครั้ง';
+
+            const maxExCount = duration <= 20 ? 3 : duration >= 60 ? 5 : 4;
+            const noteLower = customNotes.toLowerCase();
+            const avoidJump = /เข่า|กระโดด|เสียง|คอนโด|หอ/.test(noteLower);
+            const focusAbs = /ท้อง|พุง|ซิกแพค|core/.test(noteLower);
+            const focusShoulder = /ไหล่|หลัง|บุคลิก/.test(noteLower);
+            const focusGlute = /ก้น|ขา|สะโพก/.test(noteLower);
+
+            const pushPool = [
+                { name: `${prefix}Chest Press / Push Up`, sets: setsBase, reps: repsTarget },
+                { name: `${prefix}Shoulder Press`, sets: setsBase, reps: repsTarget },
+                { name: focusShoulder ? 'Lateral Raises (ยกแขนด้านข้าง)' : 'Tricep Dips / Kickbacks', sets: 3, reps: '12-15 ครั้ง' },
+                { name: 'Incline Push Ups', sets: 3, reps: '12 ครั้ง' },
+                { name: 'Forearm Plank', sets: 3, reps: '45 วินาที' }
+            ];
+
+            const pullPool = [
+                { name: equip === 'pullup_db' ? 'Pull-Ups / Chin-Ups' : `${prefix}Row (ดึงหลัง)`, sets: setsBase, reps: repsTarget },
+                { name: 'Superman / Face Pull', sets: 3, reps: '15 ครั้ง' },
+                { name: `${prefix}Bicep Curl`, sets: 3, reps: '12 ครั้ง' },
+                { name: 'Reverse Snow Angels', sets: 3, reps: '12 ครั้ง' },
+                { name: 'Dead Bug (แกนกลางลำตัว)', sets: 3, reps: '12 ครั้ง/ข้าง' }
+            ];
+
+            const legsPool = [
+                { name: `${prefix}Squat`, sets: setsBase, reps: repsTarget },
+                { name: avoidJump ? 'Glute Bridge (ไม่กระแทกเข่า)' : `${prefix}Lunges`, sets: setsBase, reps: '12 ครั้ง/ข้าง' },
+                { name: focusGlute ? 'Hip Thrust / Kickbacks' : 'Romanian Deadlift (RDL)', sets: 3, reps: '12-15 ครั้ง' },
+                { name: 'Calf Raises (เขย่งน่อง)', sets: 3, reps: '20 ครั้ง' },
+                { name: 'Wall Sit ค้างท่า', sets: 3, reps: '40 วินาที' }
+            ];
+
+            const coreHiitPool = [
+                { name: avoidJump ? 'Marching High Knees (ไม่กระโดด)' : 'Burpees / Jumping Jacks', sets: setsBase, reps: '40 วินาที' },
+                { name: avoidJump ? 'Slow Mountain Climbers' : 'Mountain Climbers', sets: 3, reps: '35 วินาที' },
+                { name: focusAbs ? 'Reverse Crunches (ท้องล่าง)' : 'Bicycle Crunches', sets: 3, reps: '15 ครั้ง' },
+                { name: 'Russian Twists', sets: 3, reps: '20 ครั้ง' },
+                { name: 'Side Plank', sets: 2, reps: '30 วินาที/ข้าง' }
+            ];
+
+            const restDayObj = {
+                focus: 'Rest & Active Recovery',
+                exercises: [{ name: 'เดินผ่อนคลาย / ยืดเหยียดกล้ามเนื้อ', sets: 1, reps: '20-30 นาที', done: false }]
+            };
+
+            const trimPool = (arr) => arr.slice(0, maxExCount).map(x => ({ ...x, done: false }));
+
+            const resolvedSplit = split === 'auto'
+                ? (daysPerWeek <= 3 ? 'fullbody' : daysPerWeek === 4 ? 'upper_lower' : 'ppl')
+                : split;
+
+            const activeDaysMap = {
+                3: [1, 3, 5],
+                4: [1, 2, 4, 5],
+                5: [1, 2, 3, 4, 5],
+                6: [1, 2, 3, 4, 5, 6]
+            }[daysPerWeek] || [1, 2, 4, 5];
+
+            for (let d = 0; d <= 6; d++) {
+                if (!activeDaysMap.includes(d)) {
+                    u.schedule[d] = JSON.parse(JSON.stringify(restDayObj));
+                    continue;
+                }
+                const orderIdx = activeDaysMap.indexOf(d);
+                if (goal === 'mobility') {
+                    u.schedule[d] = {
+                        focus: `Mobility & Core Flow (${duration} นาที)`,
+                        exercises: trimPool([
+                            { name: 'Cat-Cow & Thoracic Rotation', sets: 3, reps: '10 ครั้ง' },
+                            { name: 'World Greatest Stretch', sets: 3, reps: '6 ครั้ง/ข้าง' },
+                            { name: 'Glute Bridge Hold', sets: 3, reps: '30 วินาที' },
+                            { name: 'Dead Bug & Bird Dog', sets: 3, reps: '10 ครั้ง/ข้าง' }
+                        ])
+                    };
+                } else if (resolvedSplit === 'fullbody') {
+                    u.schedule[d] = {
+                        focus: `Full Body #${orderIdx + 1} (${duration} นาที)`,
+                        exercises: trimPool([legsPool[0], pushPool[0], pullPool[0], coreHiitPool[2], coreHiitPool[0]])
+                    };
+                } else if (resolvedSplit === 'upper_lower') {
+                    const isUpper = orderIdx % 2 === 0;
+                    u.schedule[d] = isUpper
+                        ? { focus: `Upper Body (${duration} นาที)`, exercises: trimPool([pushPool[0], pullPool[0], pushPool[1], pullPool[2], coreHiitPool[2]]) }
+                        : { focus: `Lower Body & Core (${duration} นาที)`, exercises: trimPool([legsPool[0], legsPool[1], legsPool[2], coreHiitPool[2], legsPool[3]]) };
+                } else {
+                    const mod = orderIdx % 3;
+                    if (mod === 0) u.schedule[d] = { focus: `Push (อก / ไหล่ / หลังแขน)`, exercises: trimPool(pushPool) };
+                    else if (mod === 1) u.schedule[d] = { focus: `Pull (หลัง / หน้าแขน / แกนกลาง)`, exercises: trimPool(pullPool) };
+                    else u.schedule[d] = { focus: `Legs & Core (${avoidJump ? 'Low Impact' : 'Burn'})`, exercises: trimPool([...legsPool.slice(0, 3), coreHiitPool[2], coreHiitPool[0]]) };
+                }
+            }
+
+            if (customNotes) {
+                const chatBox = document.getElementById('ai-chat-box');
+                if (chatBox) {
+                    chatBox.innerHTML += `<div class="bg-emerald-100 dark:bg-emerald-900/40 text-emerald-900 dark:text-emerald-100 p-3 rounded-2xl rounded-tl-none max-w-[85%]"><b>[AI จัดตาราง ${daysPerWeek} วัน/สัปดาห์]</b><br>ปรับตารางตามคำขอ "${customNotes}" (${duration} นาที/วัน${avoidJump ? ' • เลี่ยงท่ากระโดดกระแทกเข่า' : ''}) เรียบร้อยครับ!</div>`;
+                }
+            }
 
             saveAllData();
+            btn.disabled = false;
+            btn.textContent = origText;
             closeModal('modal-ai-planner');
             renderTodayHub();
             renderWorkoutTab();
-            showToast('✨ AI สร้างตารางฝึก 7 วันใหม่เรียบร้อย!');
+            showToast(`✨ AI จัดตารางฝึก ${daysPerWeek} วัน/สัปดาห์ เรียบร้อย!`);
         }
 
         function analyzeExerciseVideo() {
